@@ -26,6 +26,7 @@ class ApiError(Exception):
 
 class Job(BaseModel):
     job_id: int | str
+    type: str = "analyze"  # "analyze" o "separation"
     song_id: int | str
     title: str | None = None
     artist: str | None = None
@@ -78,6 +79,19 @@ class ApiClient:
 
     def send_result(self, job_id: int | str, result: dict[str, Any]) -> None:
         self._post_job(job_id, "result", {"worker_id": self._worker_id, **result})
+
+    def finish_separation(self, job_id: int | str) -> None:
+        """Cierra un trabajo de separación (el `no_guitar` ya se subió)."""
+        self._post_job(job_id, "done", {"worker_id": self._worker_id})
+
+    def request_separation(self, song_id: int | str) -> str:
+        """Pide encolar la separación de una canción (idempotente).
+
+        Devuelve `queued`, `already_active` o `already_done`.
+        """
+        response = self._post("/api/v1/jobs/separations", {"song_id": int(song_id)})
+        self._expect_ok(response)
+        return str(response.json()["status"])
 
     def fail(self, job_id: int | str, error: str, retryable: bool = True) -> None:
         body = {

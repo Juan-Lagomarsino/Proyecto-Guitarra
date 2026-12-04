@@ -31,8 +31,12 @@ class AudioApi:
         self.fail_times = fail_times
         self.status = status
         self.puts = []
+        self.separations = []
 
     def handler(self, request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/jobs/separations"):  # --subir-audio también la encola
+            self.separations.append(request.read())
+            return httpx.Response(200, json={"status": "queued", "job_id": 1})
         assert request.method == "PUT"
         if self.fail_times:
             self.fail_times -= 1

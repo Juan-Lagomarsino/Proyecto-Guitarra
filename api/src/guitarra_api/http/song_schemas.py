@@ -94,6 +94,9 @@ class SongDetailOut(SongSummaryOut):
     cifra_url: str | None
     sections: list[SongSectionOut]
     audio: list[AudioKind] = Field(description="Audio disponible para reproducir (hay archivo)")
+    separation: Literal["pending", "running", "done", "failed"] | None = Field(
+        description='Estado de la separación de "sin guitarra" (último trabajo); null si no hubo'
+    )
 
 
 class SongChartOut(BaseModel):

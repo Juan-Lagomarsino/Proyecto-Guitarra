@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     spotify_client_id: str = Field(default="", validation_alias="SPOTIFY_CLIENT_ID")
     spotify_client_secret: str = Field(default="", validation_alias="SPOTIFY_CLIENT_SECRET")
     btc_dir: Path | None = None  # GUITAR_BTC_DIR: clon de BTC; vacío = <cache_dir>/btc
+    # Caché de Hugging Face (pesos de Demucs); es la variable estándar HF_HOME, sin prefijo.
+    hf_home: Path | None = Field(default=None, validation_alias="HF_HOME")
 
     # beat_this (tempo y compases): ruta del checkpoint y de dónde bajarlo (oficial y espejo)
     beat_this_checkpoint: Path | None = None  # GUITAR_BEAT_THIS_CHECKPOINT
@@ -53,6 +55,10 @@ class Settings(BaseSettings):
     @property
     def beat_this_checkpoint_path(self) -> Path:
         return self.beat_this_checkpoint or self.models_dir / "beat_this-final0.ckpt"
+
+    @property
+    def hf_home_path(self) -> Path:
+        return self.hf_home or self.models_dir / "huggingface"
 
     @property
     def btc_path(self) -> Path:
