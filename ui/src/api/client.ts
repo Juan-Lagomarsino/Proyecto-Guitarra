@@ -1,4 +1,4 @@
-const BASE_URL = '/api/v1'
+export const BASE_URL = '/api/v1'
 
 export class ApiError extends Error {
   readonly status: number
@@ -33,6 +33,12 @@ async function readError(
   }
 }
 
+/** Cabecera de autenticación con el token de la config de build. */
+export const bearerHeaders = (): Headers =>
+  new Headers({
+    Authorization: `Bearer ${import.meta.env.VITE_GUITAR_API_TOKEN ?? ''}`,
+  })
+
 /** fetch tipado contra /api/v1 con el token Bearer de la config de build. */
 export async function apiFetch<T = unknown>(
   path: string,
@@ -46,9 +52,7 @@ export async function apiFetchWithStatus<T = unknown>(
   path: string,
   { method = 'GET', body, signal }: ApiRequestOptions = {},
 ): Promise<{ status: number; data: T }> {
-  const headers = new Headers({
-    Authorization: `Bearer ${import.meta.env.VITE_GUITAR_API_TOKEN ?? ''}`,
-  })
+  const headers = bearerHeaders()
   if (body !== undefined) headers.set('Content-Type', 'application/json')
 
   const response = await fetch(`${BASE_URL}${path}`, {
