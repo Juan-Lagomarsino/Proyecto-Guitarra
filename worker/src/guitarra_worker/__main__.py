@@ -94,8 +94,9 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         type=int,
         metavar="ID",
-        help="re-encola la separación de la canción ID aunque ya tenga sin guitarra y sale "
-        "(repetible)",
+        help="rehace la separación de la canción ID aunque ya tenga sin guitarra: borra de su "
+        "carpeta de caché steps/no_guitar.json, steps/upload_no_guitar.json y no_guitar.ogg "
+        "(no el original.wav), re-encola con force y sale (repetible)",
     )
     args = parser.parse_args(argv)
 
@@ -109,7 +110,9 @@ def main(argv: list[str] | None = None) -> int:
     log.info("Worker %s contra %s", settings.worker_id, settings.api_url)
     if args.reseparar:
         try:
-            return 1 if request_forced_separations(client, args.reseparar) else 0
+            return (
+                1 if request_forced_separations(client, args.reseparar, settings.cache_dir) else 0
+            )
         finally:
             client.close()
     if args.subir_audio:

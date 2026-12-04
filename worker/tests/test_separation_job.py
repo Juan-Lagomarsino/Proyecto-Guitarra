@@ -1,6 +1,7 @@
 """Trabajo `separation` en el worker: cliente HTTP, loop y encolado desde `--subir-audio`."""
 
 import httpx
+import numpy as np
 import pytest
 
 from conftest import JOB, FakeApi
@@ -12,8 +13,11 @@ from guitarra_worker.audio_upload import (
     separation_action,
 )
 from guitarra_worker.config import Settings
+from guitarra_worker.domain.stems import SeparatedStems
 from guitarra_worker.loop import process_separation_job, run_loop
+from guitarra_worker.pipeline.runner import Heartbeat, run_pipeline
 from guitarra_worker.pipeline.step import PermanentStepError, RetryableStepError
+from guitarra_worker.steps.no_guitar import NoGuitarStep, UploadNoGuitarStep
 
 SEPARATION_JOB = {**JOB, "type": "separation"}
 
@@ -189,13 +193,13 @@ def test_el_loop_sin_pipeline_de_separacion_devuelve_el_trabajo_a_la_cola(make_c
 
 class SeparationApi:
     def __init__(self, fail_for=()):
-        self.requested, self.fail_for = [], set(fail_for)
+        self.requested, self.forced, self.fail_for = [], [], set(fail_for)
 
     def request_separation(self, song_id, force=False):
         if song_id in self.fail_for:
             raise ApiError("caída")
         self.requested.append(song_id)
-        self.forced = force
+        self.forced.append(force)
         return "queued"
 
 
@@ -224,16 +228,64 @@ def test_backfill_sigue_si_falla_el_encolado_de_una(tmp_path):
     assert len(report.failed) == 1 and len(report.done) == 1
 
 
-def test_reseparar_pide_la_separacion_forzada_solo_de_esas_canciones():
+def test_reseparar_pide_la_separacion_forzada_solo_de_esas_canciones(tmp_path):
     api = SeparationApi()
-    assert request_forced_separations(api, [3, 5]) == 0
-    assert api.requested == [3, 5] and api.forced is True
+    assert request_forced_separations(api, [3, 5], tmp_path) == 0
+    assert api.requested == [3, 5] and api.forced == [True, True]
 
 
-def test_reseparar_informa_el_error_y_sigue():
+def test_reseparar_informa_el_error_y_sigue(tmp_path):
     api = SeparationApi(fail_for={3})
-    assert request_forced_separations(api, [3, 5]) == 1
+    assert request_forced_separations(api, [3, 5], tmp_path) == 1
     assert api.requested == [5]
+
+
+class CountingSeparator:
+    def __init__(self):
+        self.calls = 0
+
+    def separate(self, wav, progress):
+        self.calls += 1
+        tracks = {n: np.full((2, 100), 0.1, np.float32) for n in ("drums", "guitar")}
+        return SeparatedStems(tracks, 8000)
+
+
+class CountingUploads:
+    def __init__(self):
+        self.uploads = 0
+
+    def upload_audio(self, song_id, kind, path, content_type):
+        self.uploads += 1
+
+
+def test_reseparar_borra_la_cache_para_que_demucs_corra_de_nuevo(tmp_path):
+    def fake_encode(ffmpeg, wav, ogg):
+        ogg.write_bytes(b"ogg")
+
+    separator, uploads = CountingSeparator(), CountingUploads()
+    steps = [
+        NoGuitarStep(
+            separator, "ffmpeg", encode=fake_encode, write_wav=lambda p, a, r: p.write_bytes(b"w")
+        ),
+        UploadNoGuitarStep(uploads),
+    ]
+    job = Job.model_validate({"job_id": 1, "song_id": 3, "type": "separation"})
+    song_dir = tmp_path / "song-3"
+    song_dir.mkdir()
+    (song_dir / "original.wav").write_bytes(b"riff")
+
+    def run():
+        with Heartbeat(lambda step: None, 60) as hb:
+            run_pipeline(steps, job, tmp_path, hb, lambda outputs: outputs)
+
+    run()
+    run()  # con la caché intacta no hace nada
+    assert (separator.calls, uploads.uploads) == (1, 1)
+
+    request_forced_separations(SeparationApi(), [3], tmp_path)
+    assert (song_dir / "original.wav").exists()  # el audio del análisis no se toca
+    run()
+    assert (separator.calls, uploads.uploads) == (2, 2)
 
 
 def test_la_accion_ignora_canciones_sin_song_id(tmp_path):

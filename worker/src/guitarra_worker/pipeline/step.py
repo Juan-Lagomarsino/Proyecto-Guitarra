@@ -58,15 +58,19 @@ def step_cache_token(step: Step, job: Job) -> str:
     return token(job) if callable(token) else ""
 
 
+_ANALYSIS_MARKERS = ("original.wav", "song.json")
+
+
 def song_cache_dir(cache_dir: Path, job: Job) -> Path:
     """Carpeta de caché de la canción del trabajo.
 
     Una canción tiene una sola carpeta. Si el análisis corrió sin conocer el video (alta por
     nombre o Spotify), vive en `song-<id>`; los trabajos posteriores (la separación) ya traen el
     `youtube_id` y deben seguir usando esa carpeta, no abrir otra y bajar el audio de nuevo.
-    Orden: `song-<id>` si existe, si no `<youtube_id>`, si no `song-<id>` (carpeta nueva).
+    Orden: `song-<id>` si tiene `original.wav` o `song.json` (un análisis real, no una carpeta
+    vacía de un intento fallido), si no `<youtube_id>`, si no `song-<id>` (carpeta nueva).
     """
     by_song = cache_dir / f"song-{job.song_id}"
-    if by_song.is_dir() or not job.youtube_id:
+    if not job.youtube_id or any((by_song / name).is_file() for name in _ANALYSIS_MARKERS):
         return by_song
     return cache_dir / job.youtube_id

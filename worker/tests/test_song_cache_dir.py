@@ -30,9 +30,20 @@ def test_cache_vieja_por_youtube_id_sigue_sirviendo(job, tmp_path):
 
 
 def test_cache_vieja_song_id_gana_si_el_trabajo_ya_trae_youtube_id(job, tmp_path):
-    (tmp_path / "song-3").mkdir()
+    make_wav(tmp_path / "song-3" / "original.wav")
     (tmp_path / "abc123").mkdir()  # duplicado que dejó el bug
     assert song_cache_dir(tmp_path, job) == tmp_path / "song-3"
+
+
+def test_song_json_alcanza_para_que_song_id_gane(job, tmp_path):
+    (tmp_path / "song-3").mkdir()
+    (tmp_path / "song-3" / "song.json").write_text('{"song_id": 3}', encoding="utf-8")
+    assert song_cache_dir(tmp_path, job) == tmp_path / "song-3"
+
+
+def test_carpeta_song_id_vacia_no_gana_sobre_el_youtube_id(job, tmp_path):
+    (tmp_path / "song-3" / "steps").mkdir(parents=True)  # un intento fallido al inicio
+    assert song_cache_dir(tmp_path, job) == tmp_path / "abc123"
 
 
 def test_cache_song_id_sirve_sin_youtube_id(job, tmp_path):
