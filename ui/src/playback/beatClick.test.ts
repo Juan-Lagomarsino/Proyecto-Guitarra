@@ -158,6 +158,24 @@ describe('generateBeatEvents (batería)', () => {
   })
 })
 
+describe('compás detectado más largo que el nominal', () => {
+  it('el patrón sigue el compás real: 5 beats entre downbeats en 4/4', () => {
+    const chart = makeChart({
+      beat_grid: { beats_s: [0, 1, 2, 3, 4, 5], downbeats_s: [0, 5] },
+    })
+    const events = generateBeatEvents(chart, 'click')
+    // El beat 5 del compás (posición 4) se envuelve a 0: acento extra, nunca se pierde el downbeat.
+    expect(events.map((e) => e.accent)).toEqual([
+      true,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ])
+  })
+})
+
 describe('createBeatClickSink', () => {
   it('manda los clics al ClickSink con el acento', () => {
     const clicks: [number, boolean][] = []
@@ -229,6 +247,22 @@ describe('integración con el planificador', () => {
       false,
       true,
       false,
+    ])
+  })
+
+  it('en modo drums sin DrumSink solo suena el bombo, como clic', () => {
+    const clicks: [number, boolean][] = []
+    const { sink } = createBeatClickSink({
+      click: (t, a) => clicks.push([t, a]),
+      cancel: () => undefined,
+    })
+    const chart = makeChart({
+      beat_grid: { beats_s: [0, 1, 2, 3], downbeats_s: [0] },
+    })
+    generateBeatEvents(chart, 'drums').forEach((e) => sink(e, e.t_s, 1))
+    expect(clicks).toEqual([
+      [0, true],
+      [2, false],
     ])
   })
 })

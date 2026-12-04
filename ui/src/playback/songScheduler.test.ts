@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SongChartContent } from '../songs/types'
+import type { Clock } from './clock'
 import { FakeClock } from './fakeClock'
 import {
   createSongScheduler,
@@ -186,5 +187,34 @@ describe('createSongScheduler', () => {
     expect(played).toEqual([])
     transport.dispose()
     expect(clock.activeTimers).toBe(0)
+  })
+
+  it('un tick tardío no agenda eventos con `when` en el pasado', () => {
+    let time = 0
+    const ticks: (() => void)[] = []
+    const clock: Clock = {
+      now: () => time,
+      every: (fn) => {
+        ticks.push(fn)
+        return () => undefined
+      },
+      onFrame: () => () => undefined,
+    }
+    const transport = createSongTransport(clock, chart)
+    const played: { t_s: number; when: number }[] = []
+    createSongScheduler({
+      transport,
+      clock,
+      events: every(0.5, 10),
+      sink: (e, when) => played.push({ t_s: e.t_s, when }),
+      cancel: () => undefined,
+    })
+    transport.play()
+    time = 5 // pestaña dormida: un solo salto grande
+    played.length = 0
+    ticks.forEach((tick) => tick())
+    expect(played.length).toBeGreaterThan(0)
+    expect(played.every((p) => p.when >= 5 - 1e-9)).toBe(true)
+    expect(played[0].t_s).toBeCloseTo(5)
   })
 })

@@ -51,15 +51,26 @@ function beatsFromGrid(
   downbeats: readonly number[],
   bar: number,
 ): Beat[] {
-  const isDown = (t: number) =>
-    downbeats.some((d) => Math.abs(d - t) < MATCH_EPSILON)
-  const firstDown = beatTimes.findIndex(isDown)
+  const flags = downbeatFlags(beatTimes, downbeats)
+  const firstDown = flags.indexOf(true)
   const anchorIndex = firstDown < 0 ? 0 : firstDown
   let position = (((0 - anchorIndex) % bar) + bar) % bar
   return beatTimes.map((t_s, i) => {
-    if (firstDown >= 0 ? isDown(t_s) : i === 0) position = 0
+    if (firstDown >= 0 ? flags[i] : i === 0) position = 0
     else if (i > 0) position = (position + 1) % bar
     return { t_s, position }
+  })
+}
+
+/** Marca qué beats son downbeat con dos punteros (ambas listas van ordenadas). */
+function downbeatFlags(
+  beatTimes: readonly number[],
+  downbeats: readonly number[],
+): boolean[] {
+  let d = 0
+  return beatTimes.map((t) => {
+    while (d < downbeats.length && downbeats[d] < t - MATCH_EPSILON) d++
+    return d < downbeats.length && Math.abs(downbeats[d] - t) < MATCH_EPSILON
   })
 }
 

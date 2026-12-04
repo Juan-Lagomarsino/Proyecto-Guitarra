@@ -29,8 +29,9 @@ export interface SongSchedulerOptions<E extends SongEvent> {
   /** Cuánto se agenda por adelantado, en segundos de reloj. Por defecto 0,1. */
   lookahead_s?: number
   /**
-   * Descarta lo ya agendado en el sink que todavía no sonó. Se llama antes de
-   * re-planificar (seek, velocidad, cambio de loop, pausa, `setEvents`) y en `dispose`.
+   * Descarta lo ya agendado en el sink que todavía no sonó. Es OBLIGATORIO si
+   * el sink agenda por adelantado (Web Audio): sin `cancel`, re-planificar
+   * duplica eventos. Se llama antes de re-planificar (seek, velocidad, cambio de loop, pausa, `setEvents`) y en `dispose`.
    */
   cancel?: () => void
 }
@@ -81,7 +82,14 @@ export function createSongScheduler<E extends SongEvent>(
 
   function advance(): void {
     const { speed, loop, duration } = transport.state()
-    const horizon = clock.now() + lookahead
+    const now = clock.now()
+    // Tick tardío (pestaña en segundo plano): el frente quedó en el pasado.
+    // Se re-ancla a la posición real y se saltean los eventos ya vencidos.
+    if (frontWhen < now - EPSILON) {
+      frontSong = transport.position()
+      frontWhen = now
+    }
+    const horizon = now + lookahead
     while (frontWhen < horizon - EPSILON) {
       const limit = loop ? loop.b : duration
       if (frontSong >= limit - EPSILON) {
