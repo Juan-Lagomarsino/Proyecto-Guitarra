@@ -47,6 +47,7 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 | F3-T09 | 2 | UI: panel de acompañamiento en la vista de canción (selector, velocidad, loop) | T04, T06–T08 | hecha |
 | F3-T10 | 3 | UI: mástil, tab y línea de tiempo siguen al audio | T09 | hecha |
 | F3-T11 | 4 | Validación con las 5 canciones, E2E, README y cierre | todas | pendiente |
+| F3-T12 | 5 | Arreglo: la separación reusa el audio del análisis (no vuelve a buscar en YouTube) | T05, T11 | pendiente |
 
 ### F3-T01 — Spike de time-stretch y Demucs
 
@@ -110,6 +111,13 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 ### F3-T11 — Validación y cierre
 
 - **Qué:** las 5 canciones con las 4 opciones a 100 %, 75 % y 50 %, más loop de una sección. Tiempos de Demucs por canción. E2E con un audio corto de prueba generado (no música con derechos) en el fixture: selector, velocidad, loop y avance del resaltado. README (instalar Demucs y el comando de subida), capturas en `docs/fases/fase-3/capturas/`, resumen de cierre con evidencia por criterio.
+
+
+### F3-T12 — La separación reusa el audio del análisis
+
+- **Origen:** validación T11 (`docs/fases/fase-3/validacion.md`, B1). El trabajo de separación de una canción dada de alta por nombre + artista vuelve a buscar en YouTube (`SourceStep` mira `source == "search"` antes que `youtube_id`) y, como la caché del análisis quedó en `song-<id>` (el `youtube_id` no se conocía al encolar), no encuentra el WAV y baja otro audio. En "De música ligera" bajó otro video y la mezcla sin guitarra no corresponde al original.
+- **Archivos:** `worker/` (paso de fuente, clave de caché o búsqueda del WAV del análisis, trabajo de separación); UI: el motivo "separando…" de "Sin guitarra" no se ve a 375 px.
+- **Criterio:** test de regresión: un trabajo con `source="search"` y `youtube_id` completo se resuelve por el `youtube_id` sin buscar; la separación de una canción analizada por búsqueda usa el mismo WAV del análisis, sin descargar; las cachés existentes (`song-<id>` y `<youtube_id>`) siguen sirviendo. Corrida real: re-separar "De música ligera" y verificar correlación alta entre `no_guitar` y `original` (como en la validación). Motivo visible a 375 px.
 
 ## Decisiones de Juan Pedro al aprobar (2026-12-03)
 
