@@ -44,7 +44,7 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 | F3-T06 | 1 | UI: fuente de audio (original y sin guitarra) con time-stretch y loop | T01, T03 | hecha (loop real en T11) |
 | F3-T07 | 1 | UI: metrónomo/batería sobre la grilla de beats | T03 | hecha |
 | F3-T08 | 1 | UI: backing generado (batería + bajo + acordes) desde el chart | T03 | hecha (falta escucha de alineación en T11) |
-| F3-T09 | 2 | UI: panel de acompañamiento en la vista de canción (selector, velocidad, loop) | T04, T06–T08 | pendiente |
+| F3-T09 | 2 | UI: panel de acompañamiento en la vista de canción (selector, velocidad, loop) | T04, T06–T08 | hecha |
 | F3-T10 | 3 | UI: mástil, tab y línea de tiempo siguen al audio | T09 | pendiente |
 | F3-T11 | 4 | Validación con las 5 canciones, E2E, README y cierre | todas | pendiente |
 
