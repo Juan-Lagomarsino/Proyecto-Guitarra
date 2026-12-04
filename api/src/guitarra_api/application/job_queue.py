@@ -146,9 +146,9 @@ class JobQueue:
             return SeparationRequest("already_active", active.id)
         if self._audio.get(song_id, NO_GUITAR) is not None:
             return SeparationRequest("already_done", None)
-        job = self._jobs.stage_separation(song_id)
+        job, created = self._jobs.stage_separation(song_id)
         self._session.commit()
-        return SeparationRequest("queued", job.id)
+        return SeparationRequest("queued" if created else "already_active", job.id)
 
     def fail(self, job_id: int, worker_id: str, error: str, retryable: bool) -> AnalysisJob:
         job = self._lock_owned(job_id, worker_id)

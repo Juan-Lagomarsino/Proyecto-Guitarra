@@ -1,6 +1,7 @@
 import datetime as dt
 
 from sqlalchemy import and_, case, or_, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from guitarra_api.infra.db.models import AnalysisJob, Song
@@ -26,14 +27,25 @@ class JobRepository:
         self._session.flush()
         return job
 
-    def stage_separation(self, song_id: int, max_attempts: int = 3) -> AnalysisJob:
-        """Encola una separación (no toca el estado del análisis), con flush y sin commit."""
+    def stage_separation(self, song_id: int, max_attempts: int = 3) -> tuple[AnalysisJob, bool]:
+        """Encola una separación (no toca el estado del análisis), con flush y sin commit.
+
+        Devuelve `(trabajo, creado)`. Si otra transacción ganó la carrera (índice único parcial
+        de una activa por canción) devuelve la existente con `creado=False`. El INSERT corre en un
+        savepoint: perder la carrera no deshace el resto de la transacción del llamador.
+        """
         job = AnalysisJob(
             song_id=song_id, type=SEPARATION, status="queued", max_attempts=max_attempts
         )
-        self._session.add(job)
-        self._session.flush()
-        return job
+        try:
+            with self._session.begin_nested():
+                self._session.add(job)
+        except IntegrityError:
+            existing = self.active_separation(song_id)
+            if existing is None:  # no era la carrera: otra restricción
+                raise
+            return existing, False
+        return job, True
 
     def active_separation(self, song_id: int) -> AnalysisJob | None:
         return self._session.scalar(

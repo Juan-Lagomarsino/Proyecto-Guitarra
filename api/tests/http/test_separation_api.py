@@ -3,7 +3,9 @@
 # Las fixtures se importan de test_jobs_api: ruff las ve como redefinidas en cada test.
 # ruff: noqa: F811
 
+import pytest
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from test_jobs_api import (  # noqa: F401 - fixtures compartidas con test_jobs_api
     LEASE,
     UI_TOKEN,
@@ -19,6 +21,7 @@ from test_jobs_api import (  # noqa: F401 - fixtures compartidas con test_jobs_a
 
 from guitarra_api.infra.db.models import AnalysisJob, Song
 from guitarra_api.infra.db.repositories.audio import AudioRepository
+from guitarra_api.infra.db.repositories.jobs import JobRepository
 
 UI = {"Authorization": f"Bearer {UI_TOKEN}"}
 
@@ -277,3 +280,58 @@ def test_la_separacion_pendiente_no_se_confunde_con_el_analisis(client, songs, j
     body = detail(client, song.id)
     assert body["analysis_status"] == "queued"
     assert body["separation"] == "pending"
+
+
+# --- una separación activa por canción, garantizado en la base ---------------------------------
+
+
+def test_la_base_rechaza_una_segunda_separacion_activa(songs, session):
+    song = new_song(songs)
+    session.add_all(
+        [AnalysisJob(song_id=song.id, type="separation", status="queued") for _ in range(2)]
+    )
+    with pytest.raises(IntegrityError):
+        session.flush()
+    session.rollback()
+
+
+def test_la_base_permite_una_activa_y_varias_terminadas_y_un_analisis(songs, jobs, session):
+    song = new_song(songs)
+    for status in ("done", "error", "done"):
+        session.add(AnalysisJob(song_id=song.id, type="separation", status=status))
+    session.add(AnalysisJob(song_id=song.id, type="separation", status="running"))
+    jobs.add_job(song.id)  # un análisis activo no cuenta
+    session.commit()
+
+
+def test_stage_separation_perdiendo_la_carrera_devuelve_la_existente(songs, jobs, session):
+    song = new_song(songs)
+    first, created_first = jobs.stage_separation(song.id)
+    again, created_again = jobs.stage_separation(song.id)  # sin chequeo previo: carrera
+    assert (created_first, created_again) == (True, False)
+    assert again.id == first.id
+    session.commit()
+    assert len(separation_jobs(session, song.id)) == 1
+
+
+def test_request_separation_que_pierde_la_carrera_responde_already_active(
+    client, songs, jobs, session, monkeypatch
+):
+    song = new_song(songs)
+    winner, _ = jobs.stage_separation(song.id)
+    session.commit()
+    # El chequeo previo no la ve (otro request la encoló justo después de mirar): solo la 1.ª vez.
+    real = JobRepository.active_separation
+    calls = []
+
+    def blind_once(self, song_id):
+        calls.append(song_id)
+        return None if len(calls) == 1 else real(self, song_id)
+
+    monkeypatch.setattr(JobRepository, "active_separation", blind_once)
+
+    response = request_separation(client, song.id)
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "already_active", "job_id": winner.id}
+    assert len(separation_jobs(session, song.id)) == 1
