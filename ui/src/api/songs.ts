@@ -30,6 +30,9 @@ export interface SongSectionInfo {
   stale: boolean
 }
 
+export type SongAudioKind = 'original' | 'no_guitar'
+export type SeparationStatus = 'pending' | 'running' | 'done' | 'failed'
+
 export interface SongDetail extends SongSummary {
   duration_s: number | null
   year: number | null
@@ -37,6 +40,10 @@ export interface SongDetail extends SongSummary {
   has_cifra: boolean
   cifra_url: string | null
   sections: SongSectionInfo[]
+  /** Audios guardados en la API; puede faltar en respuestas viejas. */
+  audio?: SongAudioKind[]
+  /** Estado de la separación sin guitarra; null = nunca se encoló. */
+  separation?: SeparationStatus | null
 }
 
 export interface CifraInput {
