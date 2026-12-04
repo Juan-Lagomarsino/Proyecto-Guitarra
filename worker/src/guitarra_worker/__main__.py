@@ -1,4 +1,4 @@
-"""python -m guitarra_worker [--once | --subir-audio [--cancion CARPETA=ID ...]]"""
+"""python -m guitarra_worker [--once | --subir-audio [--cancion CARPETA=ID ...] [--forzar]]"""
 
 import argparse
 import logging
@@ -11,11 +11,12 @@ from guitarra_worker.audio_upload import (
     OriginalAudioUploader,
     assign_song_ids,
     backfill,
+    separation_action,
     upload_action,
 )
 from guitarra_worker.config import Settings
 from guitarra_worker.loop import run_loop
-from guitarra_worker.pipeline.registry import assemble_result, default_steps
+from guitarra_worker.pipeline.registry import assemble_result, default_steps, separation_steps
 
 
 def configure_logging(settings: Settings) -> None:
@@ -51,7 +52,9 @@ def run_audio_backfill(
     except ValueError as exc:
         log.error("%s", exc)
         return 2
-    report = backfill(settings.cache_dir, [upload_action(uploader, force=force)])
+    report = backfill(
+        settings.cache_dir, [upload_action(uploader, force=force), separation_action(client)]
+    )
     log.info(
         "Audio: %d al día, %d sin song_id, %d con error",
         len(report.done),
@@ -67,7 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--subir-audio",
         action="store_true",
-        help="sube a la API el audio de las canciones ya en caché (sin re-analizar) y sale",
+        help="sube a la API el audio de las canciones ya en caché y encola su separación "
+        "(sin re-analizar) y sale",
     )
     parser.add_argument(
         "--cancion",
@@ -110,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
             assemble_result,
             once=args.once,
             after_result=after_result,
+            separation_steps=separation_steps(settings, client),
         )
     except KeyboardInterrupt:
         log.info("Cortado con Ctrl+C")

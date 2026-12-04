@@ -113,3 +113,4 @@ def test_run_audio_backfill_codigos_de_salida_y_forzar(tmp_path):
     assert len(api.puts) == 1  # la segunda no re-sube
     assert run_audio_backfill(client, settings, {}, force=True) == 0
     assert len(api.puts) == 2  # --forzar sí
+    assert len(api.separations) == 3  # y encola la separación (idempotente en la API) cada vez

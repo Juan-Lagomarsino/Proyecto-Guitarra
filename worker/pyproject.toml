@@ -26,6 +26,10 @@ analysis = [
     "pyyaml>=6",
 ]
 
+# Separación de pistas (ADR 0014): "sin guitarra". Versión fija; los pesos de htdemucs_6s los
+# predescarga install.ps1 en la caché de Hugging Face del worker (HF_HOME).
+separation = ["demucs==4.1.0"]
+
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
@@ -39,6 +43,7 @@ guitarra_worker = ["strum/catalog.json"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]
+markers = ["slow: lento o con descargas (se activa con variables de entorno)"]
 
 [tool.ruff]
 line-length = 100

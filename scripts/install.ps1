@@ -7,6 +7,8 @@ $venvPython = Join-Path $workerDir '.venv\Scripts\python.exe'
 $envFile = Join-Path $root '.env'
 $cacheDir = if ($env:GUITAR_CACHE_DIR) { $env:GUITAR_CACHE_DIR } else { Join-Path $HOME 'GuitarApp\cache' }
 $logsDir = Join-Path (Split-Path -Parent $cacheDir) 'logs'
+# Caché de Hugging Face (pesos de Demucs): HF_HOME si está definida; si no, junto al resto de los modelos.
+$hfHome = if ($env:HF_HOME) { $env:HF_HOME } else { Join-Path (Split-Path -Parent $cacheDir) 'models\huggingface' }
 
 function Install-TorchCpu {
     # torch CPU desde el índice de PyTorch (el de PyPI trae CUDA, GBs de más). Solo si falta.
@@ -26,6 +28,15 @@ function Install-BeatThisWeights {
     if ($LASTEXITCODE -ne 0) { throw 'No se pudieron bajar los pesos de beat_this (ni del host oficial ni del espejo)' }
 }
 
+function Install-DemucsWeights {
+    # Pesos de htdemucs_6s en HF_HOME. La lógica vive en guitarra_worker.adapters.demucs; si ya
+    # están, no baja nada (idempotente). demucs==4.1.0 viene con la dependencia [separation].
+    Write-Host "Preparando el modelo htdemucs_6s en $hfHome ..."
+    $env:HF_HOME = $hfHome
+    & $venvPython -m guitarra_worker.adapters.demucs
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo preparar htdemucs_6s (¿hay conexión a Hugging Face?)' }
+}
+
 function Install-WorkerVenv {
     if (-not (Test-Path $venvPython)) {
         Write-Host 'Creando worker\.venv con Python 3.12 ...'
@@ -33,11 +44,11 @@ function Install-WorkerVenv {
         if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el venv (¿está instalado Python 3.12 y el lanzador py?)' }
     }
     Install-TorchCpu
-    Write-Host 'Instalando worker[dev,analysis] en modo editable ...'
+    Write-Host 'Instalando worker[dev,analysis,separation] en modo editable ...'
     $coreDir = Join-Path (Split-Path -Parent $workerDir) 'core'
     & $venvPython -m pip install --quiet --disable-pip-version-check -e $coreDir
     if ($LASTEXITCODE -ne 0) { throw 'pip install de core falló' }
-    & $venvPython -m pip install --quiet --disable-pip-version-check -e "$workerDir[dev,analysis]"
+    & $venvPython -m pip install --quiet --disable-pip-version-check -e "$workerDir[dev,analysis,separation]"
     if ($LASTEXITCODE -ne 0) { throw 'pip install del worker falló' }
 }
 
@@ -121,6 +132,7 @@ try {
     Update-YtDlp
     New-WorkerFolders
     Install-BeatThisWeights
+    Install-DemucsWeights
     Test-WorkerToken
     Write-Host 'Listo.'
     exit 0

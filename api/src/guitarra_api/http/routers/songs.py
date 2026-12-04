@@ -84,6 +84,7 @@ def _detail(detail: SongEntry) -> SongDetailOut:
         cifra_url=song.cifra_url,
         sections=song.sections,
         audio=list(detail.audio_kinds),
+        separation=detail.separation,
     )
 
 

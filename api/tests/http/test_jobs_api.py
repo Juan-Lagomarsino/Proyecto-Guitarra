@@ -151,6 +151,7 @@ def test_claim_entrega_el_trabajo_mas_viejo_y_marca_la_cancion(client, songs, jo
     data = response.json()
     assert data == {
         "job_id": 1,
+        "type": "analyze",
         "song_id": first.id,
         "title": "Primera",
         "artist": "Calamaro",
@@ -460,9 +461,10 @@ def test_reanalisis_actualiza_secciones_y_conserva_las_que_tienen_ejercicios(
     session.commit()
 
     jobs.add_job(song.id)
-    claim(client)
+    second_id = claim(client).json()["job_id"]  # el análisis va antes que la separación encolada
     again = result_body(ids=("intro", "puente"), bpm=120.0)
-    assert client.post("/api/v1/jobs/2/result", json=again, headers=WORKER).status_code == 200
+    response = client.post(f"/api/v1/jobs/{second_id}/result", json=again, headers=WORKER)
+    assert response.status_code == 200
 
     session.expire_all()
     by_slug = {s.slug: s for s in session.scalars(select(SongSection))}

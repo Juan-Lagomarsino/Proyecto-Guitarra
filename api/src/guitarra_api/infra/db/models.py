@@ -39,6 +39,7 @@ ANALYSIS_STATUSES = ("queued", "processing", "ready", "error")
 CHART_ORIGINS = ("auto", "cifraclub", "user")
 AUDIO_ASSET_KINDS = ("original", "no_guitar", "stem")
 JOB_STATUSES = ("queued", "running", "done", "error")
+JOB_TYPES = ("analyze", "separation")
 DEFAULT_TUNING = ["E2", "A2", "D3", "G3", "B3", "E4"]
 
 
@@ -308,9 +309,17 @@ class AnalysisJob(Base):
     __tablename__ = "analysis_jobs"
     __table_args__ = (
         CheckConstraint(_in_list("status", JOB_STATUSES), name="status_valid"),
+        CheckConstraint(_in_list("type", JOB_TYPES), name="type_valid"),
         CheckConstraint("attempts >= 0", name="attempts_non_negative"),
         CheckConstraint("max_attempts >= 1", name="max_attempts_positive"),
         Index("ix_analysis_jobs_status_lease_until", "status", "lease_until"),
+        # Una sola separación activa por canción, garantizada por la base (carrera de dos requests).
+        Index(
+            "uq_analysis_jobs_active_separation",
+            "song_id",
+            unique=True,
+            postgresql_where=text("type = 'separation' AND status IN ('queued', 'running')"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

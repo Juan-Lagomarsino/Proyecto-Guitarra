@@ -2,6 +2,7 @@
 
 import datetime as dt
 from dataclasses import dataclass
+from typing import Literal
 
 from sqlalchemy import exists, select
 from sqlalchemy.exc import IntegrityError
@@ -10,10 +11,13 @@ from sqlalchemy.orm import Session
 from guitarra_api.application.clock import Clock, utc_now
 from guitarra_api.domain.analysis_result import AnalysisResult
 from guitarra_api.infra.db.models import AnalysisJob, Exercise, Song, SongSection
-from guitarra_api.infra.db.repositories.jobs import JobRepository
+from guitarra_api.infra.db.repositories.audio import AudioRepository
+from guitarra_api.infra.db.repositories.jobs import ANALYZE, SEPARATION, JobRepository
 from guitarra_api.infra.db.repositories.songs import SongRepository
 
 AUTO_ORIGIN = "auto"
+NO_GUITAR = "no_guitar"
+SeparationRequestStatus = Literal["queued", "already_active", "already_done"]
 
 
 class JobNotFound(Exception):
@@ -28,9 +32,24 @@ class YoutubeIdConflict(Exception):
     """La búsqueda resolvió a un video que ya pertenece a otra canción."""
 
 
+class WrongJobType(Exception):
+    """La operación no corresponde al tipo de este trabajo (p. ej. `result` de una separación)."""
+
+
+class SeparationAudioMissing(Exception):
+    """El worker cerró la separación sin haber subido el audio `no_guitar`."""
+
+
+@dataclass(frozen=True)
+class SeparationRequest:
+    status: SeparationRequestStatus
+    job_id: int | None
+
+
 @dataclass(frozen=True)
 class ClaimedJob:
     job_id: int
+    type: str
     song_id: int
     title: str | None
     artist: str | None
@@ -49,6 +68,7 @@ class JobQueue:
         self._session = session
         self._jobs = JobRepository(session)
         self._songs = SongRepository(session)
+        self._audio = AudioRepository(session)
         self._lease = dt.timedelta(seconds=lease_seconds)
         self._clock = clock
 
@@ -66,7 +86,8 @@ class JobQueue:
             job.lease_until = now + self._lease
             job.current_step = None
             job.error = None
-            song.analysis_status = "processing"
+            if job.type == ANALYZE:
+                song.analysis_status = "processing"
             self._session.commit()
             return self._claimed(job, song)
         self._session.rollback()
@@ -80,7 +101,7 @@ class JobQueue:
         return job
 
     def complete(self, job_id: int, worker_id: str, result: AnalysisResult) -> AnalysisJob:
-        job = self._lock_owned(job_id, worker_id)
+        job = self._lock_owned(job_id, worker_id, ANALYZE)
         try:
             song = self._require_song(job.song_id)
             self._apply_metadata(song, result)
@@ -88,10 +109,8 @@ class JobQueue:
             for chart in result.charts:
                 self._songs.stage_chart(song.id, AUTO_ORIGIN, chart)
             song.analysis_status = "ready"
-            job.status = "done"
-            job.error = None
-            job.finished_at = self._clock()
-            job.lease_until = None
+            self._finish(job)
+            self._stage_separation_if_missing(song.id)
             self._session.commit()
         except IntegrityError as error:
             self._session.rollback()
@@ -103,6 +122,34 @@ class JobQueue:
             raise
         return job
 
+    def complete_separation(self, job_id: int, worker_id: str) -> AnalysisJob:
+        """Cierra una separación; el worker ya subió `no_guitar` por la API de audio.
+
+        Raises: JobNotFound, JobNotOwned, WrongJobType, SeparationAudioMissing.
+        """
+        job = self._lock_owned(job_id, worker_id, SEPARATION)
+        if self._audio.get(job.song_id, NO_GUITAR) is None:
+            self._session.rollback()
+            raise SeparationAudioMissing(f"La canción {job.song_id} no tiene audio {NO_GUITAR}")
+        self._finish(job)
+        self._session.commit()
+        return job
+
+    def request_separation(self, song_id: int) -> SeparationRequest:
+        """Encola la separación de una canción (canciones viejas); idempotente.
+
+        Raises: JobNotFound si la canción no existe.
+        """
+        self._require_song(song_id)
+        active = self._jobs.active_separation(song_id)
+        if active is not None:
+            return SeparationRequest("already_active", active.id)
+        if self._audio.get(song_id, NO_GUITAR) is not None:
+            return SeparationRequest("already_done", None)
+        job, created = self._jobs.stage_separation(song_id)
+        self._session.commit()
+        return SeparationRequest("queued" if created else "already_active", job.id)
+
     def fail(self, job_id: int, worker_id: str, error: str, retryable: bool) -> AnalysisJob:
         job = self._lock_owned(job_id, worker_id)
         song = self._require_song(job.song_id)
@@ -112,13 +159,29 @@ class JobQueue:
             job.claimed_by = None
             job.lease_until = None
             job.current_step = None
-            song.analysis_status = "queued"
+            if job.type == ANALYZE:
+                song.analysis_status = "queued"
         else:
             self._give_up(job, song, error, self._clock())
         self._session.commit()
         return job
 
-    def _lock_owned(self, job_id: int, worker_id: str) -> AnalysisJob:
+    def _finish(self, job: AnalysisJob) -> None:
+        job.status = "done"
+        job.error = None
+        job.finished_at = self._clock()
+        job.lease_until = None
+
+    def _stage_separation_if_missing(self, song_id: int) -> None:
+        """Tras un análisis: separar salvo que ya haya `no_guitar` o una separación en curso."""
+        if self._audio.get(song_id, NO_GUITAR) is None and (
+            self._jobs.active_separation(song_id) is None
+        ):
+            self._jobs.stage_separation(song_id)
+
+    def _lock_owned(
+        self, job_id: int, worker_id: str, expected_type: str | None = None
+    ) -> AnalysisJob:
         job = self._jobs.lock(job_id)
         if job is None:
             self._session.rollback()
@@ -126,6 +189,9 @@ class JobQueue:
         if job.status != "running" or job.claimed_by != worker_id:
             self._session.rollback()
             raise JobNotOwned(f"El trabajo {job_id} no está en curso para '{worker_id}'")
+        if expected_type is not None and job.type != expected_type:
+            self._session.rollback()
+            raise WrongJobType(f"El trabajo {job_id} es de tipo '{job.type}'")
         return job
 
     def _require_song(self, song_id: int) -> Song:
@@ -140,7 +206,8 @@ class JobQueue:
         job.error = error
         job.finished_at = now
         job.lease_until = None
-        song.analysis_status = "error"
+        if job.type == ANALYZE:
+            song.analysis_status = "error"
 
     def _apply_metadata(self, song: Song, result: AnalysisResult) -> None:
         metadata = result.metadata
@@ -194,6 +261,7 @@ class JobQueue:
         assert job.lease_until is not None
         return ClaimedJob(
             job_id=job.id,
+            type=job.type,
             song_id=song.id,
             title=song.title,
             artist=song.artist,

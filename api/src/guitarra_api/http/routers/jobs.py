@@ -9,6 +9,8 @@ from guitarra_api.application.job_queue import (
     JobNotFound,
     JobNotOwned,
     JobQueue,
+    SeparationAudioMissing,
+    WrongJobType,
     YoutubeIdConflict,
 )
 from guitarra_api.config import Settings
@@ -17,11 +19,14 @@ from guitarra_api.http.clock import get_clock
 from guitarra_api.http.job_schemas import (
     ClaimedJobOut,
     ClaimRequest,
+    DoneRequest,
     FailRequest,
     HeartbeatOut,
     HeartbeatRequest,
     JobStatusOut,
     ResultRequest,
+    SeparationRequestIn,
+    SeparationRequestOut,
 )
 from guitarra_api.infra.db.session import get_session
 
@@ -54,6 +59,13 @@ def claim_job(body: ClaimRequest, queue: Queue) -> Any:
     return ClaimedJobOut(**vars(job))
 
 
+@router.post("/separations")
+def request_separation(body: SeparationRequestIn, queue: Queue) -> SeparationRequestOut:
+    """Encola la separación de una canción que ya existe (idempotente)."""
+    request = _guard(queue.request_separation, body.song_id)
+    return SeparationRequestOut(status=request.status, job_id=request.job_id)
+
+
 @router.post("/{job_id}/heartbeat")
 def heartbeat(job_id: int, body: HeartbeatRequest, queue: Queue) -> HeartbeatOut:
     job = _guard(queue.heartbeat, job_id, body.worker_id, body.current_step)
@@ -64,6 +76,13 @@ def heartbeat(job_id: int, body: HeartbeatRequest, queue: Queue) -> HeartbeatOut
 @router.post("/{job_id}/result")
 def submit_result(job_id: int, body: ResultRequest, queue: Queue) -> JobStatusOut:
     job = _guard(queue.complete, job_id, body.worker_id, body)
+    return JobStatusOut(job_id=job.id, status=job.status)
+
+
+@router.post("/{job_id}/done")
+def finish_separation(job_id: int, body: DoneRequest, queue: Queue) -> JobStatusOut:
+    """Cierra una separación una vez subido `no_guitar`."""
+    job = _guard(queue.complete_separation, job_id, body.worker_id)
     return JobStatusOut(job_id=job.id, status=job.status)
 
 
@@ -79,5 +98,5 @@ def _guard[T](operation: Callable[..., T], *args: Any) -> T:
         return operation(*args)
     except JobNotFound as error:
         raise HTTPException(status.HTTP_404_NOT_FOUND, str(error)) from error
-    except (JobNotOwned, YoutubeIdConflict) as error:
+    except (JobNotOwned, YoutubeIdConflict, WrongJobType, SeparationAudioMissing) as error:
         raise HTTPException(status.HTTP_409_CONFLICT, str(error)) from error

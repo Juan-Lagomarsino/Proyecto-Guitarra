@@ -1,5 +1,5 @@
 import datetime as dt
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -18,6 +18,7 @@ class ClaimRequest(_Strict):
 
 class ClaimedJobOut(BaseModel):
     job_id: int
+    type: Literal["analyze", "separation"]
     song_id: int
     title: str | None
     artist: str | None
@@ -55,3 +56,16 @@ class FailRequest(_Strict):
 class JobStatusOut(BaseModel):
     job_id: int
     status: str
+
+
+class DoneRequest(_Strict):
+    worker_id: WorkerId
+
+
+class SeparationRequestIn(_Strict):
+    song_id: int
+
+
+class SeparationRequestOut(BaseModel):
+    status: Literal["queued", "already_active", "already_done"]
+    job_id: int | None = None

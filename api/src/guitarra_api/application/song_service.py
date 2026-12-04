@@ -48,6 +48,14 @@ class AnalysisAlreadyActiveError(Exception):
         super().__init__(f"La canción {song_id} ya tiene un análisis en cola o en curso")
 
 
+SEPARATION_STATE_BY_JOB_STATUS = {
+    "queued": "pending",
+    "running": "running",
+    "done": "done",
+    "error": "failed",
+}
+
+
 @dataclass(frozen=True)
 class SongEntry:
     """Una canción con el paso del análisis activo y el error del último trabajo."""
@@ -56,6 +64,7 @@ class SongEntry:
     current_step: str | None
     error: str | None = None
     audio_kinds: tuple[str, ...] = ()
+    separation: str | None = None
 
 
 @dataclass(frozen=True)
@@ -103,7 +112,11 @@ class SongService:
 
     def get_detail(self, song_id: int) -> SongEntry:
         entry = self._entry(self._get(song_id))
-        return replace(entry, audio_kinds=tuple(self._audio.kinds(song_id)))
+        return replace(
+            entry,
+            audio_kinds=tuple(self._audio.kinds(song_id)),
+            separation=self._separation_state(song_id),
+        )
 
     def current_chart(self, song_id: int, instrument: str) -> SongChart:
         self._get(song_id)
@@ -206,6 +219,11 @@ class SongService:
     def _queued(self, song: Song) -> Song:
         self._jobs.add_job(song.id)
         return song
+
+    def _separation_state(self, song_id: int) -> str | None:
+        """Estado de la separación según su último trabajo; None si nunca se pidió."""
+        job = self._jobs.latest_separation(song_id)
+        return SEPARATION_STATE_BY_JOB_STATUS[job.status] if job else None
 
     def _entry(self, song: Song) -> SongEntry:
         active = self._repo.active_job(song.id)

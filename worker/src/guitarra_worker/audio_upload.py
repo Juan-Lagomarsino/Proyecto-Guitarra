@@ -36,6 +36,10 @@ CONTENT_TYPE = "audio/ogg"
 _SONG_DIR_NAME = re.compile(r"^song-(\d+)$")  # carpetas de Spotify/búsqueda: <cache>/song-<id>
 
 
+class SeparationApi(Protocol):
+    def request_separation(self, song_id: int | str) -> str: ...
+
+
 class AudioApi(Protocol):
     def upload_audio(
         self, song_id: int | str, kind: str, path: Path, content_type: str
@@ -138,8 +142,8 @@ class OriginalAudioUploader:
             )
 
 
-# Punto de extensión (F3-T05): una acción por canción de la caché. `--subir-audio` usa la de
-# subida; la separación sumará la suya al mismo recorrido sin tocar `backfill`.
+# Punto de extensión: una acción por canción de la caché. `--subir-audio` aplica la de subida y la
+# de encolar la separación al mismo recorrido, sin que `backfill` conozca ninguna.
 SongAction = Callable[[CachedSong], None]
 
 
@@ -198,5 +202,16 @@ def upload_action(uploader: OriginalAudioUploader, *, force: bool = False) -> So
     def action(song: CachedSong) -> None:
         if song.song_id is not None:
             uploader.upload(song.song_dir, song.song_id, force=force)
+
+    return action
+
+
+def separation_action(api: SeparationApi) -> SongAction:
+    """Pide a la API que encole la separación (ella decide si ya está hecha o en curso)."""
+
+    def action(song: CachedSong) -> None:
+        if song.song_id is not None:
+            status = api.request_separation(song.song_id)
+            log.info("Separación de %s: %s", song.song_dir.name, status)
 
     return action

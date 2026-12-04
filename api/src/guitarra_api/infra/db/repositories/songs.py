@@ -164,18 +164,23 @@ class SongRepository:
         return len(charts)
 
     def active_job(self, song_id: int) -> AnalysisJob | None:
-        """El trabajo `queued` o `running` de la canción, si hay."""
+        """El trabajo de análisis `queued` o `running` de la canción, si hay."""
         return self._session.scalar(
             select(AnalysisJob)
-            .where(AnalysisJob.song_id == song_id, AnalysisJob.status.in_(ACTIVE_JOB_STATUSES))
+            .where(
+                AnalysisJob.song_id == song_id,
+                AnalysisJob.type == "analyze",
+                AnalysisJob.status.in_(ACTIVE_JOB_STATUSES),
+            )
             .order_by(AnalysisJob.id.desc())
             .limit(1)
         )
 
     def latest_job(self, song_id: int) -> AnalysisJob | None:
+        """El último trabajo de análisis (la separación tiene su propio estado)."""
         return self._session.scalar(
             select(AnalysisJob)
-            .where(AnalysisJob.song_id == song_id)
+            .where(AnalysisJob.song_id == song_id, AnalysisJob.type == "analyze")
             .order_by(AnalysisJob.id.desc())
             .limit(1)
         )
