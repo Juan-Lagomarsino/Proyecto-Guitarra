@@ -70,6 +70,7 @@ def read_wav_info(path: Path) -> WavInfo:
 
 
 OPUS_BITRATE = "160k"
+OPUS_TIMEOUT_S = 900
 
 
 def encode_opus(ffmpeg: str, source: Path, dest: Path) -> None:
@@ -86,7 +87,14 @@ def encode_opus(ffmpeg: str, source: Path, dest: Path) -> None:
         *("-c:a", "libopus", "-b:a", OPUS_BITRATE, "-f", "ogg", str(partial)),
     ]
     try:
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            command, capture_output=True, text=True, check=False, timeout=OPUS_TIMEOUT_S
+        )
+    except subprocess.TimeoutExpired as exc:
+        partial.unlink(missing_ok=True)
+        raise RetryableStepError(
+            f"ffmpeg tardó más de {OPUS_TIMEOUT_S} s codificando a Opus; lo corté"
+        ) from exc
     except OSError as exc:
         raise PermanentStepError(f"No pude ejecutar ffmpeg ({ffmpeg}): {exc}") from exc
     if result.returncode != 0:

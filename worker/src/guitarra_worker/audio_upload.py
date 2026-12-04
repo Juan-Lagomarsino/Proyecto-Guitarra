@@ -58,8 +58,12 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 def _write_json(path: Path, data: dict[str, Any]) -> None:
     tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data), encoding="utf-8")
-    os.replace(tmp, path)
+    try:
+        tmp.write_text(json.dumps(data), encoding="utf-8")
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def write_song_marker(song_dir: Path, song_id: int | str, youtube_id: str | None) -> None:
@@ -96,12 +100,15 @@ class OriginalAudioUploader:
         self._ffmpeg = ffmpeg
         self._encode = encode
 
-    def upload(self, song_dir: Path, song_id: int | str) -> bool:
-        """True si subió; False si ya estaba subido igual. Lanza ApiError si la subida falla."""
+    def upload(self, song_dir: Path, song_id: int | str, *, force: bool = False) -> bool:
+        """True si subió; False si ya estaba subido igual. Lanza ApiError si la subida falla.
+
+        `force` ignora el marcador: sirve si la API perdió el archivo (ADR 0015).
+        """
         ogg = self._ensure_ogg(song_dir)
         digest = file_sha256(ogg)
         marker = _read_json(song_dir / UPLOAD_MARKER)
-        if marker == {"song_id": int(song_id), "sha256": digest}:
+        if not force and marker == {"song_id": int(song_id), "sha256": digest}:
             log.info("Audio de la canción %s ya subido; no se repite", song_id)
             return False
         self._api.upload_audio(song_id, KIND, ogg, CONTENT_TYPE)
@@ -146,11 +153,12 @@ def find_cached_songs(cache_dir: Path) -> list[CachedSong]:
 
 def assign_song_ids(cache_dir: Path, assignments: dict[str, int]) -> None:
     """Anota a mano `<carpeta de la caché>=song_id` para canciones sin marcador."""
-    for folder, song_id in assignments.items():
-        song_dir = cache_dir / folder
-        if not song_dir.is_dir():
+    for folder in assignments:  # validar todo antes de escribir la primera
+        if not (cache_dir / folder).is_dir():
             raise ValueError(f"No existe la carpeta {folder!r} en la caché")
-        write_song_marker(song_dir, song_id, None if folder.startswith("song-") else folder)
+    for folder, song_id in assignments.items():
+        youtube_id = None if folder.startswith("song-") else folder
+        write_song_marker(cache_dir / folder, song_id, youtube_id)
 
 
 def song_label(song: CachedSong) -> str:
@@ -186,9 +194,9 @@ def backfill(cache_dir: Path, actions: Sequence[SongAction]) -> BackfillReport:
     return report
 
 
-def upload_action(uploader: OriginalAudioUploader) -> SongAction:
+def upload_action(uploader: OriginalAudioUploader, *, force: bool = False) -> SongAction:
     def action(song: CachedSong) -> None:
         if song.song_id is not None:
-            uploader.upload(song.song_dir, song.song_id)
+            uploader.upload(song.song_dir, song.song_id, force=force)
 
     return action

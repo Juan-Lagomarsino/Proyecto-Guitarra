@@ -54,7 +54,10 @@ def process_job(
         except Exception as exc:  # noqa: BLE001 - cualquier fallo del paso se informa a la API
             _report_failure(client, job, exc, retryable=False)
     if sent and after_result is not None:
-        after_result(job, cache_dir / cache_key(job))
+        try:
+            after_result(job, cache_dir / cache_key(job))
+        except Exception as exc:  # noqa: BLE001 - ningún hook posterior tumba el loop
+            log.warning("Trabajo %s: falló la etapa posterior al resultado: %s", job.job_id, exc)
     return sent
 
 

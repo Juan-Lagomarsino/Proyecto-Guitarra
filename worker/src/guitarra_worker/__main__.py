@@ -41,7 +41,9 @@ def parse_assignment(text: str) -> tuple[str, int]:
     return folder, int(raw_id)
 
 
-def run_audio_backfill(client: ApiClient, settings: Settings, assignments: dict[str, int]) -> int:
+def run_audio_backfill(
+    client: ApiClient, settings: Settings, assignments: dict[str, int], *, force: bool = False
+) -> int:
     log = logging.getLogger("guitarra_worker")
     uploader = OriginalAudioUploader(client, settings.ffmpeg)
     try:
@@ -49,7 +51,7 @@ def run_audio_backfill(client: ApiClient, settings: Settings, assignments: dict[
     except ValueError as exc:
         log.error("%s", exc)
         return 2
-    report = backfill(settings.cache_dir, [upload_action(uploader)])
+    report = backfill(settings.cache_dir, [upload_action(uploader, force=force)])
     log.info(
         "Audio: %d al día, %d sin song_id, %d con error",
         len(report.done),
@@ -75,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
         metavar="CARPETA=ID",
         help="con --subir-audio: song_id de una carpeta de la caché que no lo tiene anotado",
     )
+    parser.add_argument(
+        "--forzar",
+        action="store_true",
+        help="con --subir-audio: sube aunque ya figure subido (por si la API perdió el archivo)",
+    )
     args = parser.parse_args(argv)
 
     settings = Settings()
@@ -87,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     log.info("Worker %s contra %s", settings.worker_id, settings.api_url)
     if args.subir_audio:
         try:
-            return run_audio_backfill(client, settings, dict(args.cancion))
+            return run_audio_backfill(client, settings, dict(args.cancion), force=args.forzar)
         finally:
             client.close()
     uploader = OriginalAudioUploader(client, settings.ffmpeg)
