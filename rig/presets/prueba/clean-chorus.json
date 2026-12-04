@@ -1,0 +1,16 @@
+{
+  "id": "clean-chorus",
+  "nombre": "Limpio con chorus",
+  "estilo": "clean",
+  "bloques": [
+    { "tipo": "gate", "plugin": "zam-gate", "parametros": {} },
+    { "tipo": "amp", "plugin": "nam", "parametros": {} },
+    { "tipo": "ir", "plugin": "nam", "parametros": {} },
+    { "tipo": "modulacion", "plugin": "tal-chorus-lx", "parametros": {} },
+    { "tipo": "reverb", "plugin": "dragonfly-room", "parametros": {} },
+    { "tipo": "limitador", "plugin": "zam-maximx2", "parametros": {} }
+  ],
+  "modelo_nam": "prueba.nam",
+  "ir_caja": "prueba.wav",
+  "tags": ["prueba", "clean"]
+}

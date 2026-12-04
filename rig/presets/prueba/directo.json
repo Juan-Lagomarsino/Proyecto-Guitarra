@@ -1,0 +1,11 @@
+{
+  "id": "directo",
+  "nombre": "Directo",
+  "estilo": "prueba",
+  "bloques": [
+    { "tipo": "limitador", "plugin": "zam-maximx2", "parametros": {} }
+  ],
+  "modelo_nam": null,
+  "ir_caja": null,
+  "tags": ["prueba", "latencia"]
+}
