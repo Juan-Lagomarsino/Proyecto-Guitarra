@@ -157,14 +157,37 @@ describe('loop A-B', () => {
     expect(transport.position()).toBeCloseTo(11)
   })
 
-  it('conserva el excedente al dar la vuelta y cuenta varias vueltas', () => {
-    const { clock, transport, events } = setup()
+  it('un reloj atrasado que salta varias vueltas emite un solo loop y conserva el excedente', () => {
+    let time = 0
+    const clock = {
+      now: () => time,
+      every: () => () => {},
+      onFrame: () => () => {},
+    }
+    const transport = createSongTransport(clock, makeChart())
+    const events: TransportEvent[] = []
+    transport.subscribe((e) => events.push(e))
     transport.setLoop(10, 12)
     transport.seek(10)
     transport.play()
-    clock.advance(5)
+    time = 5 // dos vueltas y media de golpe
     expect(transport.position()).toBeCloseTo(11)
-    expect(events.filter((e) => e.type === 'loop')).toHaveLength(2)
+    expect(events.filter((e) => e.type === 'loop')).toEqual([
+      { type: 'loop', from: 12, to: 10 },
+    ])
+  })
+
+  it('clearLoop asienta la posición antes de sacar el loop', () => {
+    const { clock, transport, events } = setup()
+    transport.setLoop(10, 12)
+    transport.seek(11)
+    transport.play()
+    clock.advance(1.5) // sin que el timer lo haya notado: ya pasó B
+    transport.clearLoop()
+    expect(events.filter((e) => e.type === 'loop')).toHaveLength(1)
+    expect(transport.position()).toBeCloseTo(10.5)
+    clock.advance(1)
+    expect(transport.position()).toBeCloseTo(11.5)
   })
 
   it('con velocidad 0,5 el loop mide el doble en tiempo de reloj', () => {
@@ -233,6 +256,29 @@ describe('loop A-B', () => {
   })
 })
 
+describe('chart sin secciones', () => {
+  it('usa la grilla como duración y, sin nada, 0 sin reproducir', () => {
+    const clock = new FakeClock()
+    const sinSecciones = {
+      sections: [],
+    } as unknown as Partial<SongChartContent>
+    const conGrid = createSongTransport(clock, makeChart(sinSecciones))
+    expect(conGrid.state().duration).toBe(4.5)
+    const vacio = createSongTransport(
+      clock,
+      makeChart({ ...sinSecciones, beat_grid: null }),
+    )
+    const events: TransportEvent[] = []
+    vacio.subscribe((e) => events.push(e))
+    expect(vacio.state().duration).toBe(0)
+    vacio.play()
+    clock.advance(1)
+    expect(vacio.state().playing).toBe(false)
+    expect(vacio.position()).toBe(0)
+    expect(events).toEqual([])
+  })
+})
+
 describe('suscripción', () => {
   it('permite darse de baja y limpiar el reloj al destruir', () => {
     const clock = new FakeClock()
@@ -294,7 +340,9 @@ describe('qué suena ahora', () => {
     expect(transport.beatAt(1.49)).toEqual({ index: 0, isDownbeat: true })
     expect(transport.beatAt(1.5)).toEqual({ index: 1, isDownbeat: false })
     expect(transport.beatAt(3.2)).toEqual({ index: 4, isDownbeat: true })
-    expect(transport.beatAt(100)).toEqual({ index: 7, isDownbeat: false })
+    expect(transport.beatAt(4.9)).toEqual({ index: 7, isDownbeat: false })
+    expect(transport.beatAt(5.1)).toBeNull() // pasó el último beat + un intervalo
+    expect(transport.beatAt(100)).toBeNull()
   })
 
   it('beat sin downbeats_s: nunca es downbeat', () => {
@@ -330,6 +378,6 @@ describe('qué suena ahora', () => {
     const now = transport.current()
     expect(now.sectionIndex).toBe(1)
     expect(now.chord?.chord.name).toBe('Am')
-    expect(now.beat).toEqual({ index: 7, isDownbeat: false })
+    expect(now.beat).toBeNull() // 12,5 s: pasó el final de la grilla
   })
 })

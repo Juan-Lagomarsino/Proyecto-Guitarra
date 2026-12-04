@@ -127,7 +127,9 @@ class ChartLookup {
   }
 
   get end(): number {
-    return Math.max(...this.sections.map((s) => s.end_s))
+    const sectionEnds = this.sections.map((s) => s.end_s)
+    if (sectionEnds.length > 0) return Math.max(...sectionEnds)
+    return this.beats?.at(-1) ?? 0
   }
 
   sectionIndexAt(t: number): number | null {
@@ -148,6 +150,7 @@ class ChartLookup {
       : { sectionIndex, chordIndex, chord: chords[chordIndex] }
   }
 
+  /** Después del último beat + un intervalo medio ya no hay beat (outro). */
   beatAt(t: number): CurrentBeat | null {
     return this.beats ? this.beatFromGrid(this.beats, t) : this.beatFromBpm(t)
   }
@@ -158,6 +161,9 @@ class ChartLookup {
   ): CurrentBeat | null {
     const index = lastIndexAtOrBefore(beats, t, (b) => b)
     if (index < 0) return null
+    const meanInterval =
+      (beats[beats.length - 1] - beats[0]) / (beats.length - 1)
+    if (t > beats[beats.length - 1] + meanInterval) return null
     const at = beats[index]
     const d = lastIndexAtOrBefore(this.downbeats, at + 1e-6, (b) => b)
     const isDownbeat = d >= 0 && Math.abs(this.downbeats[d] - at) < 1e-6
@@ -208,13 +214,12 @@ export function createSongTransport(
   function settle(): void {
     if (!playing) return
     let raw = anchorSong + (clock.now() - anchorClock) * speed
-    const wraps: LoopRange[] = []
-    if (loop) {
-      while (raw >= loop.b - EPSILON) {
-        raw -= loop.b - loop.a
-        wraps.push(loop)
-      }
-    } else if (raw >= duration - EPSILON) {
+    let wrapped: LoopRange | null = null
+    if (loop && raw >= loop.b - EPSILON) {
+      const length = loop.b - loop.a
+      raw -= Math.floor((raw - loop.a + EPSILON) / length) * length
+      wrapped = loop
+    } else if (!loop && raw >= duration - EPSILON) {
       playing = false
       stopClock()
       anchorSong = duration
@@ -222,7 +227,8 @@ export function createSongTransport(
       return
     }
     reanchor(raw)
-    wraps.forEach((w) => emit({ type: 'loop', from: w.b, to: w.a }))
+    // Un solo evento aunque se hayan salteado varias vueltas (seek lejano, reloj atrasado).
+    if (wrapped) emit({ type: 'loop', from: wrapped.b, to: wrapped.a })
   }
 
   const position = (): number => {
@@ -236,7 +242,7 @@ export function createSongTransport(
 
   return {
     play() {
-      if (playing) return
+      if (playing || !(duration > 0)) return
       const atEnd = anchorSong >= duration - EPSILON
       reanchor(atEnd ? (loop?.a ?? 0) : anchorSong)
       playing = true
@@ -283,6 +289,7 @@ export function createSongTransport(
       this.setLoop(target.start_s, target.end_s)
     },
     clearLoop() {
+      position() // asienta primero: no pierde una vuelta pendiente
       loop = null
       emit({ type: 'loopchange', loop: null })
     },
