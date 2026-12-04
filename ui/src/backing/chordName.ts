@@ -9,8 +9,8 @@ export interface ParsedChord {
   fifth: number
 }
 
-const CHORD_NAME = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?))?$/
-const DIMINISHED_FIFTH = /dim|°|ø|m7b5|b5/
+const CHORD_NAME = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?|\d*))?$/
+const DIMINISHED_FIFTH = /dim|°|º|ø|m7b5|b5/
 const AUGMENTED_FIFTH = /aug|\+|#5/
 const PERFECT_FIFTH = 7
 
@@ -26,9 +26,11 @@ export function parseChordName(name: string): ParsedChord | null {
   if (!match) return null
   const [, rootName, quality, bassName] = match
   const root = pitchClass(rootName)
+  // `C/` (sin bajo) y `C6/9` (la barra no marca un bajo): se toma la fundamental.
+  const hasBass = /^[A-G]/.test(bassName ?? '')
   return {
     root,
-    bass: bassName ? pitchClass(bassName) : root,
+    bass: hasBass ? pitchClass(bassName) : root,
     fifth: fifthInterval(quality),
   }
 }

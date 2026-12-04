@@ -388,6 +388,36 @@ describe('generateBacking', () => {
     })
   })
 
+  describe('capo', () => {
+    it('con capo 2 los acordes y el arpegio suenan 2 semitonos arriba de la forma', () => {
+      const withCapo = (instrument: SongChartContent['instrument']) =>
+        generateBacking(
+          chart({
+            instrument,
+            capo: 2,
+            sections: [
+              section({
+                end_s: 2,
+                chords: [chord('D', 0, 'C')],
+                arpeggio: {
+                  pattern: 'p-i-m-a',
+                  pattern_id: 'x',
+                  confidence: 1,
+                },
+                strum: { pattern: 'D---', pattern_id: 'x', confidence: 1 },
+              }),
+            ],
+          }),
+        )
+      // forma C (x32010) + capo 2 = D; el bajo sale del nombre: D2 = 38
+      const strum = of(withCapo('electric'), 'chord')[0].notes
+      expect(strum).toEqual([50, 54, 57, 62, 66])
+      expect(of(withCapo('electric'), 'bass')[0].notes).toEqual([38])
+      const arpeggio = of(withCapo('classical'), 'chord').map((e) => e.notes[0])
+      expect(arpeggio).toEqual([50, 57, 62, 66])
+    })
+  })
+
   describe('duración y límites', () => {
     it('dur_s va en segundos de canción y no pasa del siguiente acorde', () => {
       const events = generateBacking(

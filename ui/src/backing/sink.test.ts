@@ -9,16 +9,22 @@ interface FakeNode {
   frequency: { value: number; setValueAtTime: () => void }
   connect: (target: unknown) => unknown
   disconnect: () => void
+  disconnects: number
+  ramps: number[]
+  onended?: () => void
   [key: string]: unknown
 }
 
 /** AudioContext mínimo: registra qué nodos se crearon y cuándo arrancan/paran. */
 function fakeContext(currentTime = 0) {
   const nodes: FakeNode[] = []
+  const ramps: number[] = []
   const param = () => ({
     value: 0,
     setValueAtTime() {},
-    linearRampToValueAtTime() {},
+    linearRampToValueAtTime(value: number) {
+      ramps.push(value)
+    },
     exponentialRampToValueAtTime() {},
     cancelScheduledValues() {},
   })
@@ -34,7 +40,11 @@ function fakeContext(currentTime = 0) {
       buffer: null,
       loop: false,
       connect: (target: unknown) => target,
-      disconnect() {},
+      disconnects: 0,
+      ramps,
+      disconnect() {
+        node.disconnects++
+      },
       start: (t = 0) => node.starts.push(t),
       stop: (t = 0) => node.stops.push(t),
     } as FakeNode
@@ -134,5 +144,34 @@ describe('createBackingSink', () => {
     cancel()
     const osc = nodes.find((n) => n.kind === 'osc')!
     expect(osc.stops.at(-1)).toBeLessThan(1)
+  })
+
+  it('cancel hace un fade a cero de las voces activas', () => {
+    const { ctx, nodes } = fakeContext()
+    const { sink, cancel } = createBackingSink(ctx)
+    sink(event({}), 0, 1)
+    nodes[0].ramps.length = 0
+    cancel()
+    expect(nodes[0].ramps).toContain(0)
+  })
+
+  it('al terminar la voz (onended) se desconectan sus nodos', () => {
+    const { ctx, nodes } = fakeContext()
+    createBackingSink(ctx).sink(event({}), 0, 1)
+    const osc = nodes.find((n) => n.kind === 'osc')!
+    const gain = nodes.filter((n) => n.kind === 'gain').at(-1)!
+    osc.onended?.()
+    expect(osc.disconnects).toBe(1)
+    expect(gain.disconnects).toBe(1)
+  })
+
+  it('dispose corta las voces y desconecta la salida', () => {
+    const { ctx, nodes } = fakeContext()
+    const { sink, dispose } = createBackingSink(ctx)
+    sink(event({}), 0, 1)
+    dispose()
+    const master = nodes.find((n) => n.kind === 'gain')!
+    expect(master.disconnects).toBe(1)
+    expect(nodes.find((n) => n.kind === 'osc')!.stops.at(-1)).toBeLessThan(1)
   })
 })

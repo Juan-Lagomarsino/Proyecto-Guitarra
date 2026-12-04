@@ -54,6 +54,7 @@ function strumComping(
   pattern: string,
   accent: readonly number[],
   cycleBeats: number,
+  capo: number,
 ): Comping {
   const slots = [...pattern]
   return {
@@ -62,7 +63,7 @@ function strumComping(
       const index = slot % slots.length
       const stroke = slots[index]
       if (stroke === '-') return null
-      const notes = chordMidiNotes(chord)
+      const notes = chordMidiNotes(chord, capo)
       if (notes.length === 0) return null
       const accented = accent.includes(index)
       const base = stroke === 'D' ? VELOCITY.down : VELOCITY.up
@@ -77,13 +78,17 @@ function strumComping(
 }
 
 /** El arpegio reparte sus dedos a lo largo de un compás. */
-function arpeggioComping(pattern: string, barBeats: number): Comping {
+function arpeggioComping(
+  pattern: string,
+  barBeats: number,
+  capo: number,
+): Comping {
   const fingers = pattern.split('-') as Finger[]
   return {
     slotBeats: barBeats / fingers.length,
     voice(slot, chord) {
       const finger = fingers[slot % fingers.length]
-      const note = fingerNote(chord, finger)
+      const note = fingerNote(chord, finger, capo)
       if (note === null) return null
       return {
         notes: [note],
@@ -100,14 +105,20 @@ function compingFor(
   section: ChartSection,
   barBeats: number,
 ): Comping {
+  const capo = chart.capo ?? 0
   if (chart.instrument === 'classical' && section.arpeggio) {
-    return arpeggioComping(section.arpeggio.pattern, barBeats)
+    return arpeggioComping(section.arpeggio.pattern, barBeats, capo)
   }
   if (section.strum) {
     const { pattern, accent, beats_per_cycle } = section.strum
-    return strumComping(pattern, accent ?? [], beats_per_cycle ?? barBeats)
+    return strumComping(
+      pattern,
+      accent ?? [],
+      beats_per_cycle ?? barBeats,
+      capo,
+    )
   }
-  return strumComping('D', [], 1)
+  return strumComping('D', [], 1, capo)
 }
 
 /** Acordes de la sección en beats enteros: cada uno vale hasta el siguiente. */
@@ -161,6 +172,7 @@ function addDrums(
   comping: Comping,
 ): void {
   const { beatsPerBar } = timeline
+  // Fase 3: 5/8, 6/8 y 7/8 se tocan con la regla de 4/4 (bombo en 1 y 3, caja en 2 y 4).
   const kicks = beatsPerBar >= 4 ? [0, 2] : [0]
   const snares = beatsPerBar >= 4 ? [1, 3] : beatsPerBar === 3 ? [2] : [1]
   const dense = 1 / comping.slotBeats >= DENSE_SLOTS_PER_BEAT - EPSILON

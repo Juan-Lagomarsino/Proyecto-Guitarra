@@ -5,23 +5,28 @@ import { parseChordName } from './chordName'
 const OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64]
 const LOWEST_BASS_MIDI = 28 // E1: el bajo vive entre E1 y D#2
 
-/** Nota MIDI de la cuerda `string` (6 = grave) del acorde, o `null` si está apagada. */
+/** Nota MIDI (con `capo` sumado: `shape` es relativo al capo) de la cuerda `string` (6 = grave) del acorde, o `null` si está apagada. */
 function stringNote(
   { shape, barre }: ChartChord,
   string: number,
+  capo: number,
 ): number | null {
   const index = 6 - string
   const fret = shape[index]
   if (fret === 'x') return null
   const barred =
     barre && string <= barre.from_string && string >= barre.to_string
-  return OPEN_STRING_MIDI[index] + (barred ? Math.max(fret, barre.fret) : fret)
+  return (
+    OPEN_STRING_MIDI[index] +
+    capo +
+    (barred ? Math.max(fret, barre.fret) : fret)
+  )
 }
 
 /** Nota MIDI de cada cuerda tocada del acorde (la cejilla sube lo que cubre), de grave a aguda. */
-export function chordMidiNotes(chord: ChartChord): number[] {
+export function chordMidiNotes(chord: ChartChord, capo = 0): number[] {
   return [6, 5, 4, 3, 2, 1]
-    .map((string) => stringNote(chord, string))
+    .map((string) => stringNote(chord, string, capo))
     .filter((note): note is number => note !== null)
 }
 
@@ -31,9 +36,13 @@ const FINGER_STRING = { i: 3, m: 2, a: 1 } as const
 export type Finger = 'p' | 'i' | 'm' | 'a'
 
 /** Nota del dedo `finger` sobre el acorde, o `null` si esa cuerda no suena. */
-export function fingerNote(chord: ChartChord, finger: Finger): number | null {
-  if (finger === 'p') return chordMidiNotes(chord)[0] ?? null
-  return stringNote(chord, FINGER_STRING[finger])
+export function fingerNote(
+  chord: ChartChord,
+  finger: Finger,
+  capo = 0,
+): number | null {
+  if (finger === 'p') return chordMidiNotes(chord, capo)[0] ?? null
+  return stringNote(chord, FINGER_STRING[finger], capo)
 }
 
 export interface BassNotes {

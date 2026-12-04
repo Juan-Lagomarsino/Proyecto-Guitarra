@@ -98,6 +98,13 @@ class BackingVoices {
     }
   }
 
+  /** Corta todo y desconecta la salida: el sink no se usa más. */
+  dispose(): void {
+    this.cancel()
+    this.active.clear()
+    this.out.disconnect()
+  }
+
   private envelope(
     start: number,
     peak: number,
@@ -207,6 +214,8 @@ export interface BackingSink {
   sink: EventSink<BackingEvent>
   /** Para `createSongScheduler({ cancel })`: corta lo agendado y aún no terminado. */
   cancel: () => void
+  /** Corta lo que suena y desconecta la salida; no usar el sink después. */
+  dispose: () => void
 }
 
 export function createBackingSink(
@@ -217,5 +226,6 @@ export function createBackingSink(
   return {
     sink: (event, when, speed) => voices.play(event, when, speed),
     cancel: () => voices.cancel(),
+    dispose: () => voices.dispose(),
   }
 }
