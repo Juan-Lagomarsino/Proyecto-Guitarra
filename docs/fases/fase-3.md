@@ -1,6 +1,6 @@
 # Fase 3 — Acompañamiento
 
-Estado: **cerrada, pendiente de demo** (plan aprobado por Juan Pedro el 2026-12-03)
+Estado: **cerrada, demo aprobada por Juan Pedro el 2026-12-04** (plan aprobado el 2026-12-03)
 Referencia: `docs/PLAN.md` § Explorar (acompañamiento), § Pipeline (paso 3, Demucs), § Contratos de API (`GET /songs/{id}/audio/{tipo}`), § Rig › Acompañamiento por el Rig (solo como contexto: en esta fase todo suena por el navegador), ADR 0004 (audio en el navegador) y ADR 0007 (Demucs en Fase 3).
 
 ## Criterios de aceptación de la fase (del plan)
