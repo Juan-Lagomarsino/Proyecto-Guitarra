@@ -37,7 +37,7 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 | Id | Ola | Objetivo | Depende de | Estado |
 | --- | --- | --- | --- | --- |
 | F3-T01 | 0 | Spike: time-stretch en el navegador y Demucs en Windows, medidos con las 5 canciones | — | pendiente |
-| F3-T02 | 0 | API de audio: almacenamiento, subida del worker, descarga con Range | — | pendiente |
+| F3-T02 | 0 | API de audio: almacenamiento, subida del worker, descarga con Range | — | hecha |
 | F3-T03 | 0 | UI: transporte en tiempo de canción (velocidad, loop A-B, posición) | — | hecha |
 | F3-T04 | 1 | Worker: subir el original y comando para canciones ya analizadas | T02 | pendiente |
 | F3-T05 | 1 | Worker: separación con Demucs como trabajo aparte y subida de "sin guitarra" | T01, T02 | pendiente |
