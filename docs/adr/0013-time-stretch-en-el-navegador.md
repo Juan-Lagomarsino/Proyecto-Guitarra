@@ -1,7 +1,7 @@
 # 0013 — Time-stretch en el navegador
 
 - Fecha: 2026-12-03
-- Estado: propuesta (la elección final se cierra después de la escucha a ciegas de Juan Pedro)
+- Estado: aceptada (2026-12-03): signalsmith-stretch
 - Fase: 3
 
 ## Contexto
@@ -67,7 +67,11 @@ Peso (lo que baja el navegador, minificado / gzip):
 | Plan B | nada en el navegador; una copia estirada por velocidad en el servidor | WAV: 10,6 MB (50 %) y 7,1 MB (75 %) por cada 30 s (sin comprimir) | GPL (corre en el worker) |
 | Nativo | nada | 0 | sin librería |
 
-## Decisión (propuesta)
+## Decisión
+
+**Aceptada el 2026-12-03: `signalsmith-stretch`.** Juan Pedro delegó la elección al orquestador sin hacer la escucha a ciegas, y se tomó la primera opción por las mediciones objetivas. Si en el uso real la calidad a 50 % no convence, se reabre con la opción 2 (Rubber Band R2), que queda medida.
+
+Opciones evaluadas:
 
 1. **Primera opción: `signalsmith-stretch`.** Es lo único en tiempo real que pasa todo: lazo limpio hecho por el propio algoritmo, posición con jitter menor a 1 ms y offset predecible (se compensa con la fórmula de arriba), MIT, 47 kB gzip, y permite cambiar la velocidad o saltar de posición al instante, sin renders ni memoria extra. Eso importa para lo que viene (velocidad con rampa, mover A-B mientras suena, seek del transporte). Cuesta ~9 % de un núcleo y hay que calibrar el offset.
 2. **Segunda opción, si en la escucha Rubber Band suena claramente mejor: `rubberband-wasm` R2 con render en un Worker.** Posición y lazo exactos por construcción (reloj del `AudioBufferSourceNode`), CPU casi nula mientras suena, pero hay que esperar el render al cambiar de velocidad (3-5 s por canción entera; se mitiga renderizando solo el lazo) y la licencia es GPL-2.0. Para una app personal con repo privado la GPL no obliga a nada mientras no se distribuya; si alguna vez se distribuye, hay que revisarlo (ver Consecuencias). R3 solo si la escucha lo justifica: el render de 20 s por canción lo vuelve poco práctico.
@@ -92,7 +96,7 @@ Se revisa solo si aparece una necesidad que Web Audio pelado no cubra, no por ad
 
 ## Consecuencias
 
-- Pendiente para cerrar: la escucha a ciegas de Juan Pedro (`spikes/acompanamiento/web/escucha.html`, 7 candidatos a 50 % y 75 % con lazo A-B, puntaje de 1 a 5 por letra). Si signalsmith saca un puntaje parecido o mejor que Rubber Band, queda aceptado signalsmith. Si Rubber Band gana por claridad, se pasa a la opción 2. El orquestador cambia el Estado a "aceptada" o "reemplazada" con el resultado.
+- Cerrado sin escucha (ver Decisión). Referencia original: la escucha a ciegas de Juan Pedro (`spikes/acompanamiento/web/escucha.html`, 7 candidatos a 50 % y 75 % con lazo A-B, puntaje de 1 a 5 por letra). Si signalsmith saca un puntaje parecido o mejor que Rubber Band, queda aceptado signalsmith. Si Rubber Band gana por claridad, se pasa a la opción 2. El orquestador cambia el Estado a "aceptada" o "reemplazada" con el resultado.
 - T04 (transporte) y T06 (reproductor) trabajan sobre una interfaz `Stretcher` (cargar buffer, `schedule({posición, velocidad, lazo})`, `posición()` en tiempo de canción) para poder cambiar de motor sin tocar el transporte. La posición que lee la UI compensa el offset del motor (fórmula de signalsmith o el del plan elegido) además de `outputLatency`.
 - Signalsmith: a verificar en T04 que el offset sigue la fórmula también con otro `blockMs`; fijar la versión (1.3.2) y copiar el `.mjs` al bundle, nada de CDN.
 - Licencias: signalsmith es MIT (sin restricciones). Si se termina usando Rubber Band: GPL-2.0 (solo la versión 2: la librería `rubberband-wasm` declara `GPLv2`); vale mientras la app sea personal. Si alguna vez se publica o se reparte, hay que ofrecer el código o comprar la licencia comercial de Rubber Band.

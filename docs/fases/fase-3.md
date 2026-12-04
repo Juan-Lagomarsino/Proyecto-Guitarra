@@ -36,11 +36,11 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 
 | Id | Ola | Objetivo | Depende de | Estado |
 | --- | --- | --- | --- | --- |
-| F3-T01 | 0 | Spike: time-stretch en el navegador y Demucs en Windows, medidos con las 5 canciones | — | pendiente |
+| F3-T01 | 0 | Spike: time-stretch en el navegador y Demucs en Windows, medidos con las 5 canciones | — | hecha |
 | F3-T02 | 0 | API de audio: almacenamiento, subida del worker, descarga con Range | — | hecha |
 | F3-T03 | 0 | UI: transporte en tiempo de canción (velocidad, loop A-B, posición) | — | hecha |
 | F3-T04 | 1 | Worker: subir el original y comando para canciones ya analizadas | T02 | hecha (corrida real en T11) |
-| F3-T05 | 1 | Worker: separación con Demucs como trabajo aparte y subida de "sin guitarra" | T01, T02 | pendiente |
+| F3-T05 | 1 | Worker: separación con Demucs como trabajo aparte y subida de "sin guitarra" | T01, T02 | hecha (corrida contra la API en T11) |
 | F3-T06 | 1 | UI: fuente de audio (original y sin guitarra) con time-stretch y loop | T01, T03 | pendiente |
 | F3-T07 | 1 | UI: metrónomo/batería sobre la grilla de beats | T03 | hecha |
 | F3-T08 | 1 | UI: backing generado (batería + bajo + acordes) desde el chart | T03 | hecha (falta escucha de alineación en T11) |
