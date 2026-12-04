@@ -1,11 +1,18 @@
-"""python -m guitarra_worker [--once]"""
+"""python -m guitarra_worker [--once | --subir-audio [--cancion CARPETA=ID ...]]"""
 
 import argparse
 import logging
 import sys
 from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
-from guitarra_worker.api_client import ApiClient
+from guitarra_worker.api_client import ApiClient, Job
+from guitarra_worker.audio_upload import (
+    OriginalAudioUploader,
+    assign_song_ids,
+    backfill,
+    upload_action,
+)
 from guitarra_worker.config import Settings
 from guitarra_worker.loop import run_loop
 from guitarra_worker.pipeline.registry import assemble_result, default_steps
@@ -27,9 +34,47 @@ def configure_logging(settings: Settings) -> None:
     )
 
 
+def parse_assignment(text: str) -> tuple[str, int]:
+    folder, _, raw_id = text.partition("=")
+    if not folder or not raw_id.isdigit():
+        raise argparse.ArgumentTypeError(f"esperaba CARPETA=ID, recibí {text!r}")
+    return folder, int(raw_id)
+
+
+def run_audio_backfill(client: ApiClient, settings: Settings, assignments: dict[str, int]) -> int:
+    log = logging.getLogger("guitarra_worker")
+    uploader = OriginalAudioUploader(client, settings.ffmpeg)
+    try:
+        assign_song_ids(settings.cache_dir, assignments)
+    except ValueError as exc:
+        log.error("%s", exc)
+        return 2
+    report = backfill(settings.cache_dir, [upload_action(uploader)])
+    log.info(
+        "Audio: %d al día, %d sin song_id, %d con error",
+        len(report.done),
+        len(report.unknown),
+        len(report.failed),
+    )
+    return 1 if report.failed or report.unknown else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="guitarra_worker")
     parser.add_argument("--once", action="store_true", help="procesa un solo trabajo y sale")
+    parser.add_argument(
+        "--subir-audio",
+        action="store_true",
+        help="sube a la API el audio de las canciones ya en caché (sin re-analizar) y sale",
+    )
+    parser.add_argument(
+        "--cancion",
+        action="append",
+        default=[],
+        type=parse_assignment,
+        metavar="CARPETA=ID",
+        help="con --subir-audio: song_id de una carpeta de la caché que no lo tiene anotado",
+    )
     args = parser.parse_args(argv)
 
     settings = Settings()
@@ -40,8 +85,25 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     client = ApiClient(settings.api_url, settings.worker_token, settings.worker_id)
     log.info("Worker %s contra %s", settings.worker_id, settings.api_url)
+    if args.subir_audio:
+        try:
+            return run_audio_backfill(client, settings, dict(args.cancion))
+        finally:
+            client.close()
+    uploader = OriginalAudioUploader(client, settings.ffmpeg)
+
+    def after_result(job: Job, song_dir: Path) -> None:
+        uploader.upload_after_result(song_dir, job.song_id, job.youtube_id)
+
     try:
-        run_loop(client, settings, default_steps(settings), assemble_result, once=args.once)
+        run_loop(
+            client,
+            settings,
+            default_steps(settings),
+            assemble_result,
+            once=args.once,
+            after_result=after_result,
+        )
     except KeyboardInterrupt:
         log.info("Cortado con Ctrl+C")
     finally:

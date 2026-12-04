@@ -67,3 +67,29 @@ def read_wav_info(path: Path) -> WavInfo:
     with wave.open(str(path), "rb") as wav:
         rate = wav.getframerate()
         return WavInfo(rate, wav.getnchannels(), wav.getnframes() / rate)
+
+
+OPUS_BITRATE = "160k"
+
+
+def encode_opus(ffmpeg: str, source: Path, dest: Path) -> None:
+    """WAV -> Ogg Opus 48 kHz estéreo 160 kbps. Escritura atómica: temporal + rename.
+
+    Opus compensa el pre-skip del códec al decodificar, así que el audio queda alineado con el
+    WAV (y con los tiempos del chart); AAC y MP3 agregan relleno inicial que corre la sincronía.
+    """
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    partial = dest.with_name(dest.name + ".part")
+    command = [
+        *(ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(source)),
+        *("-vn", "-ac", str(CHANNELS), "-ar", str(SAMPLE_RATE)),
+        *("-c:a", "libopus", "-b:a", OPUS_BITRATE, "-f", "ogg", str(partial)),
+    ]
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+    except OSError as exc:
+        raise PermanentStepError(f"No pude ejecutar ffmpeg ({ffmpeg}): {exc}") from exc
+    if result.returncode != 0:
+        partial.unlink(missing_ok=True)
+        raise RetryableStepError(f"ffmpeg no pudo codificar a Opus: {result.stderr.strip()[-500:]}")
+    os.replace(partial, dest)
