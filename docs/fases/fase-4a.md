@@ -37,8 +37,11 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 | --- | --- | --- | --- | --- |
 | F4a-T01 | 0 | Esqueleto de `rig/`, elección de plugins VST3 y drivers, e instalación idempotente | — | hecha (falta instalar NAM y FlexASIO con UAC en T05) |
 | F4a-T02 | 0 | Medidor de latencia por impulso (driver solo, sin host) | — | hecha (falta la medición real en T05) |
-| F4a-T03 | 1 | Host A: sounddevice (ASIO) + pedalboard con la cadena completa | T01 | pendiente |
-| F4a-T04 | 1 | Host B: Carla sin interfaz gráfica controlado por OSC | T01 | pendiente |
+| F4a-T03 | 1 | Host A: sounddevice (ASIO) + pedalboard con la cadena completa | T01 | hecha (NAM sin verificar con el plugin real) |
+| F4a-T04 | 1 | Host B: Carla sin interfaz gráfica controlado por OSC | T01 | hecha (NAM sin verificar; cambio de preset corta ~0,6 s) |
+| F4a-T03a | 1 | Contrato `RigHost` y esquema de preset (agregada para que A y B vayan en paralelo) | T01 | hecha |
+| F4a-T01b | 1 | Limitador sin latencia: ZaMaximX2 suma 10 ms de lookahead (hallazgo de T03) | T03, T04 | en curso |
+| F4a-T05a | 1 | Medición de latencia dentro de cada host (ASIO4ALL admite un solo cliente) | T03, T04 | en curso |
 | F4a-T05 | 2 | 🎸 Sesión de medición: latencia de los 2 drivers y los 2 hosts, 10 min tocando, cambio de preset | T02–T04 | pendiente |
 | F4a-T06 | 3 | Grabación de prueba de 3 WAV sincronizados en el host ganador | T05 | pendiente |
 | F4a-T07 | 4 | 🎸 Reinicio de la PC, README y cierre de la fase | todas | pendiente |
