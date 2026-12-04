@@ -44,9 +44,7 @@ def _carpeta_mediciones() -> Path:
 
 def ruta_csv_por_defecto(config: Configuracion, fecha: datetime) -> Path:
     sello = fecha.strftime("%Y%m%d-%H%M%S")
-    return (
-        _carpeta_mediciones() / f"latencia-{config.driver}-{config.buffer}-{sello}.csv"
-    )
+    return _carpeta_mediciones() / f"latencia-{config.driver}-{config.buffer}-{sello}.csv"
 
 
 def escribir_csv(

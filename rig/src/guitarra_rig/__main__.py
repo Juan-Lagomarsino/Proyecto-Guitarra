@@ -1,4 +1,4 @@
-"""CLI del Rig: `python -m guitarra_rig <subcomando>`."""
+"""CLI del Rig: `--diagnostico` o el subcomando `medir-latencia`."""
 
 import argparse
 import sys
@@ -16,6 +16,11 @@ def construir_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["medir-latencia"]:
+        from guitarra_rig.medicion.cli import main as medir_latencia
+
+        return medir_latencia(argv[1:])
     args = construir_parser().parse_args(argv)
     if args.diagnostico:
         from guitarra_rig.diagnostico import diagnosticar

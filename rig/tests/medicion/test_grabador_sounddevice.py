@@ -1,4 +1,5 @@
 import pytest
+
 from guitarra_rig.medicion.grabador_sounddevice import (
     DispositivoNoEncontrado,
     resolver_dispositivo,

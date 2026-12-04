@@ -36,12 +36,8 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="medir-latencia", description=__doc__, epilog=EPILOGO_BUFFER
     )
-    parser.add_argument(
-        "--driver", default="predeterminado", help="ASIO4ALL, FlexASIO, ..."
-    )
-    parser.add_argument(
-        "--dispositivo", default=None, help="parte del nombre del dispositivo"
-    )
+    parser.add_argument("--driver", default="predeterminado", help="ASIO4ALL, FlexASIO, ...")
+    parser.add_argument("--dispositivo", default=None, help="parte del nombre del dispositivo")
     parser.add_argument("--buffer", type=int, choices=(64, 128, 256), default=128)
     parser.add_argument("--frecuencia", type=int, default=48_000)
     parser.add_argument("--repeticiones", type=int, default=20)
@@ -83,9 +79,7 @@ def _medir(grabador: GrabadorDuplex, frecuencia: int, repeticiones: int):
         estimar_retardo(senal, grabador.reproducir_y_grabar(senal, frecuencia))
         for _ in range(repeticiones)
     ]
-    return [m.retardo_muestras for m in mediciones], {
-        a for m in mediciones for a in m.avisos
-    }
+    return [m.retardo_muestras for m in mediciones], {a for m in mediciones for a in m.avisos}
 
 
 def _crear_grabador_real(args: argparse.Namespace) -> GrabadorDuplex:

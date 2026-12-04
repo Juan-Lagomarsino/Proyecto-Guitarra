@@ -1,6 +1,6 @@
 # Fase 4a — Prueba de audio en Windows
 
-Estado: **plan propuesto, esperando aprobación de Juan Pedro** (2026-12-04)
+Estado: **en curso** (plan aprobado por Juan Pedro el 2026-12-04)
 Referencia: `docs/PLAN.md` § Rig de audio (stack, cadena, grabación), § Protocolo UI ↔ Agente Rig (solo como contexto: el WebSocket es de la 4b), § Riesgos (latencia con ASIO4ALL, NAM sin interfaz gráfica).
 
 ## Criterios de aceptación de la fase (del plan)
@@ -35,8 +35,8 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 
 | Id | Ola | Objetivo | Depende de | Estado |
 | --- | --- | --- | --- | --- |
-| F4a-T01 | 0 | Esqueleto de `rig/`, elección de plugins VST3 y drivers, e instalación idempotente | — | pendiente |
-| F4a-T02 | 0 | Medidor de latencia por impulso (driver solo, sin host) | — | pendiente |
+| F4a-T01 | 0 | Esqueleto de `rig/`, elección de plugins VST3 y drivers, e instalación idempotente | — | hecha (falta instalar NAM y FlexASIO con UAC en T05) |
+| F4a-T02 | 0 | Medidor de latencia por impulso (driver solo, sin host) | — | hecha (falta la medición real en T05) |
 | F4a-T03 | 1 | Host A: sounddevice (ASIO) + pedalboard con la cadena completa | T01 | pendiente |
 | F4a-T04 | 1 | Host B: Carla sin interfaz gráfica controlado por OSC | T01 | pendiente |
 | F4a-T05 | 2 | 🎸 Sesión de medición: latencia de los 2 drivers y los 2 hosts, 10 min tocando, cambio de preset | T02–T04 | pendiente |

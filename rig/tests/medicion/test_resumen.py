@@ -1,4 +1,5 @@
 import pytest
+
 from guitarra_rig.medicion.resumen import resumir
 
 

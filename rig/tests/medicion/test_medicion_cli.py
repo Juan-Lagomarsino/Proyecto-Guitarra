@@ -1,6 +1,7 @@
 import csv
 
 import pytest
+
 from guitarra_rig.medicion.cli import main
 from guitarra_rig.medicion.puertos import InfoBuffer
 
@@ -46,9 +47,7 @@ def test_cli_buffer_invalido_se_rechaza(falso):
 
 
 def test_cli_avisa_recorte(falso, tmp_path, capsys):
-    codigo = main(
-        _args(tmp_path / "m.csv", "--repeticiones", "2"), grabador=falso(ganancia=5.0)
-    )
+    codigo = main(_args(tmp_path / "m.csv", "--repeticiones", "2"), grabador=falso(ganancia=5.0))
     assert codigo == 0
     assert "recorte" in capsys.readouterr().out.lower()
 
@@ -95,9 +94,7 @@ def test_cli_retardo_excesivo_sale_con_error_claro(falso, tmp_path, capsys):
 def test_cli_registra_buffer_efectivo_en_tabla_y_csv(falso, tmp_path, capsys):
     destino = tmp_path / "m.csv"
     info = InfoBuffer(buffer_efectivo=512, latencia_reportada_ms=21.3)
-    codigo = main(
-        _args(destino, "--repeticiones", "2"), grabador=falso(info_buffer=info)
-    )
+    codigo = main(_args(destino, "--repeticiones", "2"), grabador=falso(info_buffer=info))
     salida = capsys.readouterr().out
     assert codigo == 0
     assert "512" in salida and "21.3" in salida

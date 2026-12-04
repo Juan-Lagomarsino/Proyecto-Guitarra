@@ -8,9 +8,7 @@ from guitarra_rig.medicion.salida import (
     ruta_csv_por_defecto,
 )
 
-CONFIG = Configuracion(
-    driver="FlexASIO", dispositivo="UM2", buffer=128, frecuencia=48_000
-)
+CONFIG = Configuracion(driver="FlexASIO", dispositivo="UM2", buffer=128, frecuencia=48_000)
 FECHA = datetime(2026, 12, 4, 15, 30, 0, tzinfo=UTC)
 
 

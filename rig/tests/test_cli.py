@@ -117,3 +117,13 @@ def test_comprobar_una_pieza_desconocida_es_error(tmp_path):
         ["comprobar", "nada"], catalogo_con_un_instalador(b"exe"), entorno, None
     )
     assert codigo == 1
+
+
+def test_medir_latencia_delega_en_el_cli_de_medicion(monkeypatch):
+    from guitarra_rig import __main__ as rig_cli
+    from guitarra_rig.medicion import cli as medicion_cli
+
+    recibidos = []
+    monkeypatch.setattr(medicion_cli, "main", lambda argv: recibidos.append(argv) or 0)
+    assert rig_cli.main(["medir-latencia", "--buffer", "64"]) == 0
+    assert recibidos == [["--buffer", "64"]]

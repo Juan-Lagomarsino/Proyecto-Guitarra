@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+
 from guitarra_rig.medicion.analisis import (
     Aviso,
     ImpulsoNoDetectado,
