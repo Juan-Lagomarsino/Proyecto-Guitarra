@@ -1,4 +1,5 @@
-"""python -m guitarra_worker [--once | --subir-audio [--cancion CARPETA=ID ...] [--forzar]]"""
+"""python -m guitarra_worker [--once | --subir-audio [--cancion CARPETA=ID ...] [--forzar]
+| --reseparar ID ...]"""
 
 import argparse
 import logging
@@ -11,6 +12,7 @@ from guitarra_worker.audio_upload import (
     OriginalAudioUploader,
     assign_song_ids,
     backfill,
+    request_forced_separations,
     separation_action,
     upload_action,
 )
@@ -86,6 +88,16 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="con --subir-audio: sube aunque ya figure subido (por si la API perdió el archivo)",
     )
+    parser.add_argument(
+        "--reseparar",
+        action="append",
+        default=[],
+        type=int,
+        metavar="ID",
+        help="rehace la separación de la canción ID aunque ya tenga sin guitarra: borra de su "
+        "carpeta de caché steps/no_guitar.json, steps/upload_no_guitar.json y no_guitar.ogg "
+        "(no el original.wav), re-encola con force y sale (repetible)",
+    )
     args = parser.parse_args(argv)
 
     settings = Settings()
@@ -96,6 +108,13 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     client = ApiClient(settings.api_url, settings.worker_token, settings.worker_id)
     log.info("Worker %s contra %s", settings.worker_id, settings.api_url)
+    if args.reseparar:
+        try:
+            return (
+                1 if request_forced_separations(client, args.reseparar, settings.cache_dir) else 0
+            )
+        finally:
+            client.close()
     if args.subir_audio:
         try:
             return run_audio_backfill(client, settings, dict(args.cancion), force=args.forzar)

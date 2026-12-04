@@ -24,6 +24,7 @@ from typing import Any, Protocol
 from guitarra_worker.adapters.ffmpeg import encode_opus, find_ffmpeg
 from guitarra_worker.api_client import ApiError
 from guitarra_worker.pipeline.step import PermanentStepError, RetryableStepError
+from guitarra_worker.steps.no_guitar import OGG_NAME as NO_GUITAR_OGG
 
 log = logging.getLogger(__name__)
 
@@ -37,7 +38,7 @@ _SONG_DIR_NAME = re.compile(r"^song-(\d+)$")  # carpetas de Spotify/búsqueda: <
 
 
 class SeparationApi(Protocol):
-    def request_separation(self, song_id: int | str) -> str: ...
+    def request_separation(self, song_id: int | str, force: bool = False) -> str: ...
 
 
 class AudioApi(Protocol):
@@ -204,6 +205,40 @@ def upload_action(uploader: OriginalAudioUploader, *, force: bool = False) -> So
             uploader.upload(song.song_dir, song.song_id, force=force)
 
     return action
+
+
+SEPARATION_CACHE_FILES = (
+    Path("steps") / "no_guitar.json",
+    Path("steps") / "upload_no_guitar.json",
+    Path(NO_GUITAR_OGG),
+)
+
+
+def clear_separation_cache(song_dir: Path) -> None:
+    """Borra lo cacheado de la separación (no el `original.wav`), para que se rehaga entera."""
+    for relative in SEPARATION_CACHE_FILES:
+        (song_dir / relative).unlink(missing_ok=True)
+
+
+def request_forced_separations(api: SeparationApi, song_ids: Sequence[int], cache_dir: Path) -> int:
+    """Rehace la separación de esas canciones aunque ya tengan `no_guitar`.
+
+    Borra primero la caché de la separación de su carpeta (si no, los pasos se saltarían y se
+    volvería a subir el mismo audio) y después re-encola con `force`. Devuelve cuántas fallaron.
+    """
+    folders = {song.song_id: song.song_dir for song in find_cached_songs(cache_dir)}
+    failed = 0
+    for song_id in song_ids:
+        try:
+            if song_id in folders:
+                clear_separation_cache(folders[song_id])
+            status = api.request_separation(song_id, force=True)
+        except (ApiError, OSError) as exc:
+            log.error("Canción %s: no se pudo rehacer la separación: %s", song_id, exc)
+            failed += 1
+        else:
+            log.info("Separación forzada de la canción %s: %s", song_id, status)
+    return failed
 
 
 def separation_action(api: SeparationApi) -> SongAction:

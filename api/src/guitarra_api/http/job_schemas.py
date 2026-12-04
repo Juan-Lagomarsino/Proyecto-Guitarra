@@ -64,6 +64,7 @@ class DoneRequest(_Strict):
 
 class SeparationRequestIn(_Strict):
     song_id: int
+    force: bool = False  # re-separar aunque ya haya `no_guitar` (el audio subido es incorrecto)
 
 
 class SeparationRequestOut(BaseModel):

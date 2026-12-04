@@ -84,12 +84,17 @@ class ApiClient:
         """Cierra un trabajo de separación (el `no_guitar` ya se subió)."""
         self._post_job(job_id, "done", {"worker_id": self._worker_id})
 
-    def request_separation(self, song_id: int | str) -> str:
+    def request_separation(self, song_id: int | str, force: bool = False) -> str:
         """Pide encolar la separación de una canción (idempotente).
+
+        `force` la encola aunque ya exista el `no_guitar` (para rehacer uno incorrecto).
 
         Devuelve `queued`, `already_active` o `already_done`.
         """
-        response = self._post("/api/v1/jobs/separations", {"song_id": int(song_id)})
+        body: dict[str, object] = {"song_id": int(song_id)}
+        if force:
+            body["force"] = True
+        response = self._post("/api/v1/jobs/separations", body)
         self._expect_ok(response)
         return str(response.json()["status"])
 

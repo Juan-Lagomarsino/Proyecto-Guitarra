@@ -13,7 +13,7 @@ from guitarra_worker.pipeline.step import (
     PermanentStepError,
     RetryableStepError,
     Step,
-    cache_key,
+    song_cache_dir,
 )
 
 log = logging.getLogger(__name__)
@@ -52,7 +52,7 @@ def process_job(
     )
     if sent and after_result is not None:
         try:
-            after_result(job, cache_dir / cache_key(job))
+            after_result(job, song_cache_dir(cache_dir, job))
         except Exception as exc:  # noqa: BLE001 - ningún hook posterior tumba el loop
             log.warning("Trabajo %s: falló la etapa posterior al resultado: %s", job.job_id, exc)
     return sent
