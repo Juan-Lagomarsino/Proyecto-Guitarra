@@ -24,8 +24,11 @@ export interface AudioSourceOptions {
   transport: SongTransport
   clock: Clock
   stretcher: Stretcher
-  /** Baja y decodifica el audio (fetch con Bearer + decodeAudioData en producción). */
-  load: () => Promise<AudioBuffer>
+  /**
+   * Baja y decodifica el audio (fetch con Bearer + decodeAudioData en producción).
+   * Recibe una señal que se aborta en `dispose`.
+   */
+  load: (signal: AbortSignal) => Promise<AudioBuffer>
 }
 
 /** Diferencia más corta entre dos posiciones, dando la vuelta si hay loop. */
@@ -55,6 +58,7 @@ export function createAudioSource({
   let loading: Promise<void> | null = null
   let stopDriftCheck: (() => void) | null = null
   let disposed = false
+  const abort = new AbortController()
 
   const setState = (next: AudioSourceState) => {
     current = next
@@ -111,7 +115,9 @@ export function createAudioSource({
   async function doLoad(): Promise<void> {
     setState({ status: 'loading' })
     try {
-      await stretcher.load(await load())
+      const buffer = await load(abort.signal)
+      if (disposed) return
+      await stretcher.load(buffer)
     } catch (error) {
       loading = null
       if (!disposed) setState({ status: 'error', error: errorMessage(error) })
@@ -137,6 +143,7 @@ export function createAudioSource({
     dispose() {
       if (disposed) return
       disposed = true
+      abort.abort()
       endDriftCheck()
       unsubscribe()
       listeners.clear()

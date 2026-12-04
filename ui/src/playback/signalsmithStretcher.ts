@@ -107,6 +107,7 @@ export async function createSignalsmithStretcher(
     dispose() {
       playing = false
       node.stop()
+      void node.dropBuffers()
       node.disconnect()
     },
   }

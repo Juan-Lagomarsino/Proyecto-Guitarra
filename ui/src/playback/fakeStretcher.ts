@@ -4,7 +4,10 @@ import type { StretchPlan, Stretcher } from './stretcher'
 /**
  * Stretcher falso para tests: reproduce "en tiempo de canción" siguiendo un
  * reloj falso, da la vuelta del loop solo y registra cada llamada.
- * `drift` simula un motor que se desvía del transporte (segundos).
+ * `drift` simula un motor que se desvía del transporte (segundos). Como el
+ * motor real, informa su posición `engineOffset` por delante de lo que suena
+ * (heard = engine - offset); `position_s` lo compensa salvo que `compensates`
+ * sea false (para probar que la fuente detecta un motor mal compensado).
  */
 export class FakeStretcher implements Stretcher {
   loaded: AudioBuffer[] = []
@@ -12,6 +15,8 @@ export class FakeStretcher implements Stretcher {
   stops = 0
   disposed = 0
   drift = 0
+  engineOffset = 0.0885
+  compensates = true
   failLoad: Error | null = null
   private plan: StretchPlan | null = null
   private anchorClock = 0
@@ -30,12 +35,19 @@ export class FakeStretcher implements Stretcher {
     this.anchorClock = this.clock.now()
   }
 
-  position_s(): number {
+  /** Posición que informa el motor: adelantada `engineOffset` respecto de lo que suena. */
+  enginePosition(): number {
     if (!this.plan) return 0
     const { position_s, speed, loop } = this.plan
-    let p = position_s + (this.clock.now() - this.anchorClock) * speed
-    if (loop && p >= loop.b) p = loop.a + ((p - loop.a) % (loop.b - loop.a))
-    return p + this.drift
+    let heard = position_s + (this.clock.now() - this.anchorClock) * speed
+    if (loop && heard >= loop.b)
+      heard = loop.a + ((heard - loop.a) % (loop.b - loop.a))
+    return heard + this.drift + this.engineOffset
+  }
+
+  position_s(): number {
+    if (!this.plan) return 0
+    return this.enginePosition() - (this.compensates ? this.engineOffset : 0)
   }
 
   stop(): void {

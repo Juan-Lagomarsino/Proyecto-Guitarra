@@ -33,7 +33,7 @@ const chart: SongChartContent = {
 
 const BUFFER = { duration: 40 } as AudioBuffer
 
-function setup(load?: () => Promise<AudioBuffer>) {
+function setup(load?: (signal: AbortSignal) => Promise<AudioBuffer>) {
   const clock = new FakeClock()
   const transport = createSongTransport(clock, chart)
   const stretcher = new FakeStretcher(clock)
@@ -242,7 +242,52 @@ describe('createAudioSource: deriva', () => {
   })
 })
 
+describe('createAudioSource: offset del motor y loop circular', () => {
+  it('un motor que compensa su offset no dispara re-sincronizaciones', async () => {
+    const { transport, stretcher, clock } = await ready()
+    transport.play()
+    clock.advance(10)
+    expect(stretcher.schedules).toHaveLength(1)
+  })
+
+  it('un motor sin compensar su offset se detecta como deriva', async () => {
+    const { transport, stretcher, clock } = await ready()
+    stretcher.compensates = false
+    transport.play()
+    clock.advance(0.2)
+    expect(stretcher.schedules.length).toBeGreaterThan(1)
+  })
+
+  it('motor a pocos ms de B y transporte ya en A: delta chico, no re-sincroniza', async () => {
+    const { transport, stretcher, clock } = await ready()
+    transport.loopSection('verso')
+    transport.seek(10)
+    transport.play()
+    const before = stretcher.schedules.length
+    stretcher.drift = 9.996 // motor en B - 4 ms cuando el transporte está en A
+    clock.advance(0.1)
+    expect(stretcher.position_s()).toBeGreaterThan(19.9)
+    expect(transport.position()).toBeLessThan(10.2)
+    expect(stretcher.schedules).toHaveLength(before)
+  })
+})
+
 describe('createAudioSource: dispose', () => {
+  it('aborta la descarga en curso y no le entrega el buffer al motor', async () => {
+    let signal: AbortSignal | undefined
+    let resolve: (b: AudioBuffer) => void = () => {}
+    const { source, stretcher } = setup((s) => {
+      signal = s
+      return new Promise<AudioBuffer>((r) => (resolve = r))
+    })
+    const loading = source.load()
+    source.dispose()
+    expect(signal?.aborted).toBe(true)
+    resolve(BUFFER)
+    await loading
+    expect(stretcher.loaded).toHaveLength(0)
+  })
+
   it('silencia, libera el motor, deja de escuchar y no deja timers propios', async () => {
     const { transport, stretcher, clock, source } = await ready()
     transport.play()

@@ -13,9 +13,8 @@ export function songAudioLoader(
   songId: number,
   kind: SongAudioKind,
   decode: DecodeAudio,
-  signal?: AbortSignal,
-): () => Promise<AudioBuffer> {
-  return async () => {
+): (signal?: AbortSignal) => Promise<AudioBuffer> {
+  return async (signal) => {
     const response = await fetch(`${BASE_URL}/songs/${songId}/audio/${kind}`, {
       headers: bearerHeaders(),
       signal,

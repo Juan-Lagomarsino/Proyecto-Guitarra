@@ -43,6 +43,13 @@ describe('songAudioLoader', () => {
     expect(decode).not.toHaveBeenCalled()
   })
 
+  it('pasa la señal de aborto al fetch', async () => {
+    fetchMock.mockResolvedValue(new Response(new ArrayBuffer(4)))
+    const controller = new AbortController()
+    await songAudioLoader(7, 'original', decode)(controller.signal)
+    expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal)
+  })
+
   it('otros errores HTTP informan el código', async () => {
     fetchMock.mockResolvedValue(new Response('', { status: 500 }))
     await expect(songAudioLoader(7, 'original', decode)()).rejects.toThrow(
