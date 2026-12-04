@@ -248,7 +248,106 @@ describe('posición y suscripciones', () => {
   })
 })
 
+describe('posición que se oye (compensa outputLatency)', () => {
+  it('con metrónomo resta la latencia de salida escalada por la velocidad', () => {
+    const { controller, clock, latency } = setup()
+    latency.s = 0.1
+    controller.setSpeed(0.5)
+    controller.play()
+    clock.advance(4)
+    expect(controller.position()).toBeCloseTo(2, 5)
+    expect(controller.heardPosition()).toBeCloseTo(1.95, 5)
+  })
+
+  it('con el backing también compensa', () => {
+    const { controller, clock, latency } = setup()
+    latency.s = 0.1
+    controller.setSource('backing')
+    controller.play()
+    clock.advance(2)
+    expect(controller.heardPosition()).toBeCloseTo(1.9, 5)
+  })
+
+  it('con el original no compensa de nuevo: el motor ya lo adelanta', async () => {
+    const { controller, clock, latency } = setup()
+    latency.s = 0.1
+    controller.setSource('original')
+    await flush()
+    controller.play()
+    clock.advance(2)
+    expect(controller.heardPosition()).toBeCloseTo(2, 5)
+  })
+
+  it('en pausa o antes de arrancar es la posición misma', () => {
+    const { controller, clock, latency } = setup()
+    latency.s = 0.1
+    expect(controller.heardPosition()).toBe(0)
+    controller.play()
+    clock.advance(3)
+    controller.pause()
+    expect(controller.heardPosition()).toBeCloseTo(3, 5)
+  })
+
+  it('al dar la vuelta del loop se oye todavía el final del loop', () => {
+    const { controller, clock, latency } = setup()
+    latency.s = 0.1
+    controller.seek(2)
+    controller.markA()
+    controller.seek(6)
+    controller.markB() // loop 2-6
+    controller.seek(2)
+    controller.play()
+    clock.advance(4.05) // el transporte ya dio la vuelta: 2.05
+    expect(controller.position()).toBeCloseTo(2.05, 5)
+    expect(controller.heardPosition()).toBeCloseTo(5.95, 5)
+  })
+
+  it('nunca es negativa', () => {
+    const { controller, clock, latency } = setup()
+    latency.s = 0.5
+    controller.play()
+    clock.advance(0.1)
+    expect(controller.heardPosition()).toBe(0)
+  })
+
+  it('los suscriptores de posición reciben la posición que se oye', () => {
+    const { controller, clock, latency } = setup()
+    latency.s = 0.1
+    const seen: number[] = []
+    controller.subscribePosition((p) => seen.push(p))
+    controller.play()
+    clock.advance(1)
+    expect(seen.at(-1)).toBeCloseTo(controller.heardPosition(), 5)
+    expect(seen.at(-1)).toBeLessThan(controller.position())
+  })
+})
+
 describe('cambio de chart y cierre', () => {
+  it('si no se puede crear el audio, lo refleja como error en vez de lanzar', () => {
+    const { controller, fail } = setup()
+    fail.runtime = new Error('Este navegador no soporta audio')
+    expect(() => controller.play()).not.toThrow()
+    expect(controller.state().started).toBe(false)
+    expect(controller.state().audio).toEqual({
+      status: 'error',
+      error: 'Este navegador no soporta audio',
+    })
+    fail.runtime = null
+    controller.retryAudio()
+    expect(controller.state().started).toBe(true)
+    expect(controller.state().audio.status).not.toBe('error')
+  })
+
+  it('dispose vacía la caché de audio decodificado', async () => {
+    const { controller, loads } = setup()
+    controller.setSource('original')
+    await flush()
+    controller.dispose()
+    controller.setSource('original')
+    await flush()
+    expect(loads).toEqual(['original', 'original'])
+  })
+
   it('al cambiar el chart conserva posición, velocidad, loop y reproducción', () => {
     const { controller, clock } = setup()
     controller.setSpeed(0.5)

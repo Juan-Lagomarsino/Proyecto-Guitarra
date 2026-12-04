@@ -26,6 +26,7 @@ export function createWebRuntime(songId: number): AccompanimentRuntime {
         createWebAudioDrumSink(ctx, new OscillatorClickSink(ctx)),
       ),
     createBackingSink: () => createBackingSink(ctx),
+    outputLatency: () => ctx.outputLatency || ctx.baseLatency || 0,
     close: () => void ctx.close(),
   }
 }

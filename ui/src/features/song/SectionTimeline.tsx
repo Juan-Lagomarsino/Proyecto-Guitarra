@@ -1,10 +1,13 @@
+import { useCallback } from 'react'
 import type { ChartSection } from '../../songs/types'
 import type { AccompanimentController } from './accompaniment/controller'
 import {
   useAccompanimentState,
+  useHeard,
   useSectionCursor,
 } from './accompaniment/useAccompaniment'
 import { formatTime } from './chartView'
+import { chordIndexAt } from './songFollow'
 
 interface SectionTimelineProps {
   sections: ChartSection[]
@@ -16,7 +19,8 @@ interface SectionTimelineProps {
 
 const LOOP_EPSILON = 1e-6
 
-function SectionCursor({
+/** Cursor, marco de sección actual y acorde actual (de lo que se oye). */
+function SectionLive({
   controller,
   section,
 }: {
@@ -24,13 +28,35 @@ function SectionCursor({
   section: ChartSection
 }) {
   const fraction = useSectionCursor(controller, section)
+  const chordName = useHeard(
+    controller,
+    useCallback(
+      (t: number) => {
+        const index = chordIndexAt(section, t)
+        return index === null ? null : (section.chords?.[index]?.name ?? null)
+      },
+      [section],
+    ),
+  )
   if (fraction === null) return null
   return (
-    <span
-      className="song-timeline__cursor"
-      style={{ left: `${fraction * 100}%` }}
-      aria-hidden="true"
-    />
+    <>
+      <span
+        className="song-timeline__live"
+        data-testid="timeline-live"
+        aria-hidden="true"
+      />
+      {chordName && (
+        <span className="song-timeline__chord" data-testid="timeline-chord">
+          {chordName}
+        </span>
+      )}
+      <span
+        className="song-timeline__cursor"
+        style={{ left: `${fraction * 100}%` }}
+        aria-hidden="true"
+      />
+    </>
   )
 }
 
@@ -89,7 +115,7 @@ export function SectionTimeline({
               </span>
             </button>
             {playback && (
-              <SectionCursor controller={playback} section={section} />
+              <SectionLive controller={playback} section={section} />
             )}
           </li>
         ))}

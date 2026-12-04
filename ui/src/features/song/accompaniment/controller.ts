@@ -36,6 +36,8 @@ export interface AccompanimentRuntime {
   ): (signal: AbortSignal) => Promise<AudioBuffer>
   createBeatSink(): { sink: EventSink<BeatClickEvent>; cancel: () => void }
   createBackingSink(): BackingSink
+  /** Segundos que tarda el sonido en salir a los auriculares (0 si no se sabe). */
+  outputLatency(): number
   /** Cierra el AudioContext. */
   close(): void
 }
@@ -73,9 +75,15 @@ export interface AccompanimentState {
 export interface AccompanimentController {
   state(): AccompanimentState
   subscribe(listener: () => void): () => void
-  /** Posición en segundos de canción (0 antes del primer gesto). */
+  /** Posición del transporte en segundos de canción (0 antes del primer gesto). */
   position(): number
-  /** Avisa cuadro a cuadro mientras suena y en cada seek / pausa. */
+  /**
+   * Posición que se OYE: la del transporte menos la latencia de salida cuando suena por
+   * el planificador (metrónomo, batería, backing). El original y "sin guitarra" ya salen
+   * adelantados por el motor de time-stretch, así que su posición del transporte es la que se oye.
+   */
+  heardPosition(): number
+  /** Avisa la posición que se oye, cuadro a cuadro mientras suena y en cada seek / pausa. */
   subscribePosition(listener: (position: number) => void): () => void
   /** Transporte (null antes del primer gesto): lo leen el resaltado del mástil y la tab. */
   transport(): SongTransport | null
@@ -148,8 +156,21 @@ export function createAccompanimentController(
 
   const position = () => transport?.position() ?? 0
 
+  const isScheduled = () => source === 'metronome' || source === 'backing'
+
+  function heardPosition(): number {
+    if (!transport) return 0
+    const at = transport.position()
+    const { playing, speed, loop } = transport.state()
+    if (!playing || !isScheduled()) return at
+    let heard = at - runtime!.outputLatency() * speed
+    // Recién dio la vuelta el loop: lo que se oye todavía es el final.
+    if (loop && heard < loop.a && at >= loop.a) heard += loop.b - loop.a
+    return Math.max(0, heard)
+  }
+
   function emitPosition(): void {
-    const now = position()
+    const now = heardPosition()
     ;[...positionListeners].forEach((l) => l(now))
   }
 
@@ -271,9 +292,16 @@ export function createAccompanimentController(
   }
 
   /** Todas las acciones del usuario pasan por acá: el primer gesto crea el audio. */
-  function ensure(): SongTransport {
+  function ensure(): SongTransport | null {
     if (transport) return transport
-    runtime = options.createRuntime()
+    try {
+      runtime = options.createRuntime()
+    } catch (error) {
+      runtime = null
+      audio = { status: 'error', error: errorMessage(error) }
+      refresh()
+      return null
+    }
     return build()
   }
 
@@ -301,6 +329,7 @@ export function createAccompanimentController(
 
   function mark(which: keyof LoopMarks): void {
     const t = ensure()
+    if (!t) return
     marks = { ...marks, [which]: t.position() }
     const { a, b } = marks
     if (a === null || b === null) return refresh()
@@ -317,6 +346,7 @@ export function createAccompanimentController(
   return {
     state: () => snapshot,
     position,
+    heardPosition,
     transport: () => transport,
     subscribe(listener) {
       listeners.add(listener)
@@ -326,15 +356,16 @@ export function createAccompanimentController(
       positionListeners.add(listener)
       return () => positionListeners.delete(listener)
     },
-    play: () => ensure().play(),
-    pause: () => ensure().pause(),
+    play: () => ensure()?.play(),
+    pause: () => ensure()?.pause(),
     toggle() {
       const t = ensure()
+      if (!t) return
       if (t.state().playing) t.pause()
       else t.play()
     },
-    seek: (seconds) => ensure().seek(seconds),
-    setSpeed: (speed) => ensure().setSpeed(speed),
+    seek: (seconds) => ensure()?.seek(seconds),
+    setSpeed: (speed) => ensure()?.setSpeed(speed),
     setSource(next) {
       const option = sourceOptions(availability).find((o) => o.id === next)
       if (!option || option.disabledReason) return
@@ -350,6 +381,7 @@ export function createAccompanimentController(
     },
     loopSection(sectionId) {
       const t = ensure()
+      if (!t) return
       t.loopSection(sectionId)
       const loop = t.state().loop
       if (!loop) return
@@ -366,7 +398,9 @@ export function createAccompanimentController(
       refresh()
     },
     retryAudio() {
-      if (transport && audio.status === 'error') activate()
+      if (audio.status !== 'error') return
+      if (transport) activate()
+      else ensure()
     },
     setChart(next) {
       if (next === chart) return
@@ -384,6 +418,7 @@ export function createAccompanimentController(
       teardownTransport()
       runtime?.close()
       runtime = null
+      buffers.clear()
       audio = IDLE
       marks = { a: null, b: null }
       snapshot = computeState()
