@@ -93,3 +93,27 @@ def test_zip_corrupto_falla_y_no_deja_restos(tmp_path):
     with pytest.raises(zipfile.BadZipFile):
         extraer_zip(malo, "r/P.vst3", tmp_path / "vst3")
     assert list((tmp_path / "vst3").iterdir()) == []
+
+
+def test_un_vst3_de_un_solo_archivo_se_envuelve_en_un_bundle(tmp_path):
+    z = hacer_zip(tmp_path / "a.zip", {"LoudMax.vst3": "dll", "README.txt": "x"})
+    final = extraer_zip(z, "LoudMax.vst3", tmp_path / "vst3", marca="1.47")
+    assert (final / "Contents/x86_64-win/LoudMax.vst3").read_text() == "dll"
+    assert (final / ".version").read_text(encoding="utf-8") == "1.47"
+    assert not (tmp_path / "vst3/README.txt").exists()
+
+
+def test_vst3_suelto_reextraido_reemplaza_el_bundle_anterior(tmp_path):
+    destino = tmp_path / "vst3"
+    extraer_zip(hacer_zip(tmp_path / "a.zip", {"L.vst3": "viejo"}), "L.vst3", destino, marca="1")
+    extraer_zip(hacer_zip(tmp_path / "b.zip", {"L.vst3": "nuevo"}), "L.vst3", destino, marca="2")
+    assert (destino / "L.vst3/Contents/x86_64-win/L.vst3").read_text() == "nuevo"
+    assert (destino / "L.vst3/.version").read_text(encoding="utf-8") == "2"
+    assert sorted(p.name for p in destino.iterdir()) == ["L.vst3"]
+
+
+def test_zip_con_archivo_y_carpeta_del_mismo_nombre_falla_claro_sin_dejar_restos(tmp_path):
+    z = hacer_zip(tmp_path / "a.zip", {"L.vst3": "dll", "L.vst3/Contents/x": "otro"})
+    with pytest.raises(ValueError, match="ambig"):
+        extraer_zip(z, "L.vst3", tmp_path / "vst3")
+    assert list((tmp_path / "vst3").iterdir()) == []

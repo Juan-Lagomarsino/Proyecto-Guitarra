@@ -20,6 +20,7 @@ NECESARIOS = [
     "DragonflyHallReverb",
     "DragonflyRoomReverb",
     "ZaMaximX2",
+    "LoudMax",
 ]
 pytestmark = pytest.mark.skipif(
     not all((CARPETA / f"{n}.vst3").is_dir() for n in NECESARIOS),
@@ -97,3 +98,15 @@ def test_los_presets_de_prueba_aplican_sus_parametros_sin_el_bloque_nam(host_rea
     datos["modelo_nam"] = datos["ir_caja"] = None
     host.cargar_preset(Preset.model_validate(datos))
     assert host.estado().preset_activo == nombre
+
+
+def test_el_limitador_de_los_presets_no_pasa_del_techo_y_no_agrega_latencia(host_real):
+    host, stream = host_real
+    host.cargar_preset(cargar_preset(PRESETS / "directo.json"))
+    pico = (3.98 * np.sin(2 * np.pi * 220 * np.arange(128) / 48000)).astype(np.float32)  # +12 dBFS
+    maximo = 0.0
+    for _ in range(40):
+        maximo = max(maximo, float(np.abs(stream.tocar(pico[:, None])).max()))
+    techo = 10 ** (-1.0 / 20)
+    assert maximo <= techo * 1.01
+    assert host.latencia_plugins_ms < 2.0

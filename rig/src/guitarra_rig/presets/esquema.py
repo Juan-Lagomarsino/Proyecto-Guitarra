@@ -10,7 +10,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-ValorParametro = float | bool | str
+from guitarra_rig.presets.limitador import ValorParametro, error_de_limitador, parametros_seguros
 
 
 class TipoBloque(StrEnum):
@@ -61,6 +61,7 @@ class Preset(BaseModel):
         self._validar_orden(tipos)
         self._validar_limitador(tipos)
         self._validar_limitador_activo()
+        self._validar_limitador_seguro()
         self._validar_amp(tipos)
         return self
 
@@ -88,6 +89,28 @@ class Preset(BaseModel):
     def _validar_limitador_activo(self) -> None:
         if any(b.tipo is TipoBloque.LIMITADOR and not b.activo for b in self.bloques):
             raise ValueError("El limitador no se puede desactivar: protege los auriculares.")
+
+    def _validar_limitador_seguro(self) -> None:
+        for bloque in self.bloques:
+            if bloque.tipo is TipoBloque.LIMITADOR:
+                if error := error_de_limitador(bloque.plugin, bloque.parametros):
+                    raise ValueError(error)
+
+    def con_limitador_seguro(self) -> Self:
+        """Copia del preset con los parámetros de seguridad del limitador impuestos.
+
+        Los hosts cargan siempre esta copia: el techo no depende de lo que diga el preset."""
+        bloques = [
+            b.model_copy(
+                update={
+                    "parametros": {**b.parametros, **parametros_seguros(b.plugin, b.parametros)}
+                }
+            )
+            if b.tipo is TipoBloque.LIMITADOR
+            else b
+            for b in self.bloques
+        ]
+        return self.model_copy(update={"bloques": bloques})
 
     def _validar_amp(self, tipos: list[TipoBloque]) -> None:
         amps = [b for b in self.bloques if b.tipo is TipoBloque.AMP]

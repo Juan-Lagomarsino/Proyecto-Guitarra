@@ -141,6 +141,7 @@ class CarlaHost:
             self._estado = EstadoHost()
 
     def cargar_preset(self, preset: Preset) -> None:
+        preset = preset.con_limitador_seguro()  # el techo no depende del preset
         config = self._config_o_error()
         cadena = resolver_cadena(
             preset,

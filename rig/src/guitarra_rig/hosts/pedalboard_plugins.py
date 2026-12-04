@@ -13,6 +13,7 @@ CATALOGO_VST3: dict[str, str] = {
     "zam-gate": "ZamGate.vst3",
     "zam-delay": "ZamDelay.vst3",
     "zam-maximx2": "ZaMaximX2.vst3",
+    "loudmax": "LoudMax.vst3",
     "tal-chorus-lx": "TAL-Chorus-LX.vst3",
     "dragonfly-room": "DragonflyRoomReverb.vst3",
     "dragonfly-hall": "DragonflyHallReverb.vst3",

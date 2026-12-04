@@ -97,7 +97,17 @@ class EntornoFalso:
         self.carpeta_vst3 = tmp_path / "vst3"
         self.registro: list[str] = []
         self.cargados: list[PluginFalso] = []
-        self.parametros_por_plugin: dict[str, dict[str, tuple[float, float, float]]] = {}
+        # Los limitadores traen los parámetros reales, porque el Rig siempre les impone el techo.
+        self.parametros_por_plugin: dict[str, dict[str, tuple[float, float, float]]] = {
+            "LoudMax.vst3": {
+                "thresh_db": (-30.0, 0.0, 0.0),
+                "output_db": (-30.0, 0.0, 0.0),
+                "bypass": (0.0, 1.0, False),
+                "fader_link": (0.0, 1.0, False),
+                "isp_detection": (0.0, 1.0, False),
+            },
+            "ZaMaximX2.vst3": {"threshold_db": (-30.0, 0.0, 0.0)},
+        }
         self.estados_iniciales: dict[str, bytes] = {}
         self.canales_por_plugin: dict[str, int] = {}
         self.auditor: Callable[[PluginFalso, str], None] | None = None

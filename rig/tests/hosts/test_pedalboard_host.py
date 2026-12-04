@@ -19,6 +19,7 @@ from guitarra_rig.hosts.pedalboard_nam import (
     ModeloNamNoEncontrado,
     leer_rutas_estado_nam,
 )
+from guitarra_rig.hosts.pedalboard_plugins import CATALOGO_VST3
 from guitarra_rig.presets.esquema import Preset, TipoBloque
 
 CONFIG = ConfigAudio("ASIO4ALL v2", 48000, 128, 1, 0, (0, 1))
@@ -294,7 +295,7 @@ def test_plugin_inexistente_en_disco(host, entorno):
 
 def test_iniciar_precarga_los_plugins_para_que_cambiar_de_preset_sea_rapido(corriendo, entorno):
     cargados = len(entorno.cargados)
-    assert cargados == 14  # dos juegos de los 7 plugins
+    assert cargados == 2 * len(CATALOGO_VST3)  # dos juegos de todos los plugins
     corriendo.cargar_preset(CADENA)
     assert len(entorno.cargados) == cargados  # cargar el preset no vuelve a cargar plugins
 
@@ -603,3 +604,33 @@ def test_espera_dos_periodos_antes_de_reusar_una_instancia_recien_retirada(entor
     ahora[0] += 1.0  # pasó mucho más que 2 períodos
     host.cargar_preset(CADENA)
     assert len(esperas) == 1
+
+
+def test_el_limitador_siempre_lleva_los_parametros_seguros_aunque_el_preset_diga_otra_cosa(
+    host, entorno
+):
+    host.iniciar(CONFIG)
+    host.cargar_preset(preset(("limitador", "loudmax", {"thresh_db": -12.0, "bypass": False})))
+    limitador = plugin_cargado(entorno, "LoudMax.vst3")
+    assert limitador.valores["thresh_db"] == 0.0
+    assert limitador.valores["output_db"] == -1.0
+    assert limitador.valores["bypass"] is False
+    assert limitador.valores["fader_link"] is False
+    assert limitador.valores["isp_detection"] is True
+
+
+def test_el_host_respeta_un_techo_del_preset_mas_bajo_que_el_seguro(host, entorno):
+    host.iniciar(CONFIG)
+    host.cargar_preset(preset(("limitador", "loudmax", {"output_db": -6.0})))
+    assert plugin_cargado(entorno, "LoudMax.vst3").valores["output_db"] == -6.0
+
+
+def test_el_limitador_zam_recibe_su_umbral_seguro_aunque_el_preset_no_lo_diga(host, entorno):
+    host.iniciar(CONFIG)
+    host.cargar_preset(preset(("limitador", "zam-maximx2")))
+    assert plugin_cargado(entorno, "ZaMaximX2.vst3").valores["threshold_db"] == -1.0
+
+
+def test_un_preset_que_apaga_el_limitador_no_llega_a_cargarse():
+    with pytest.raises(ValueError, match="bypass"):
+        preset(("limitador", "loudmax", {"bypass": True}))

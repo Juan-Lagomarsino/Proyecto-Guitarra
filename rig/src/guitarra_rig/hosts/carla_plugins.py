@@ -24,6 +24,7 @@ CATALOGO_CARLA: dict[str, PluginCarla] = {
     "zam-gate": PluginCarla("ZamGate.vst3", "ZamGate", 1, 1),
     "zam-delay": PluginCarla("ZamDelay.vst3", "ZamDelay", 1, 1),
     "zam-maximx2": PluginCarla("ZaMaximX2.vst3", "ZaMaximX2", 2, 2),
+    "loudmax": PluginCarla("LoudMax.vst3", "LoudMax", 2, 2),
     "tal-chorus-lx": PluginCarla("TAL-Chorus-LX.vst3", "TAL-Chorus-LX", 2, 2),
     "dragonfly-hall": PluginCarla("DragonflyHallReverb.vst3", "Dragonfly Hall Reverb", 2, 2),
     "dragonfly-room": PluginCarla("DragonflyRoomReverb.vst3", "Dragonfly Room Reverb", 2, 2),

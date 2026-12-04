@@ -34,6 +34,18 @@
       "notas": "Gate, delay y limitador (ZaMaximX2). VST3 de 64 bits sueltos: no necesitan instalador."
     },
     {
+      "id": "loudmax",
+      "nombre": "LoudMax (limitador de latencia mínima)",
+      "version": "1.47",
+      "url": "https://www.dropbox.com/scl/fi/awgr2jne5rcfhkllzi3h2/LoudMax_v1_47_WIN_VST3.zip?rlkey=ag0u3ha99bmhvwlhi3rsawgjs&st=a1rfyis9&dl=1",
+      "sha256": "0c5804abb4d3b2a31eb72d7e5e3d5f2912318b122b83c828aab11b4c03e21b62",
+      "licencia": "Freeware de Thomas Mundt (gratis, código cerrado, sin registro)",
+      "tipo": "zip",
+      "archivo": "LoudMax_v1_47_WIN_VST3.zip",
+      "extraer": [{ "origen": "LoudMax.vst3", "destino": "vst3" }],
+      "notas": "Limitador brickwall con 55 muestras de latencia (1,15 ms a 48 kHz) medidas con pedalboard. El enlace es el de la página oficial del autor (loudmax.blogspot.com), alojado en Dropbox. El zip trae un solo archivo .vst3: se envuelve en un bundle al extraer."
+    },
+    {
       "id": "dragonfly",
       "nombre": "Dragonfly Reverb (Hall y Room)",
       "version": "3.2.10",

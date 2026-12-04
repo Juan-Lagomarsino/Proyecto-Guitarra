@@ -213,6 +213,44 @@
       "maximo": 200.0
     }
   },
+  "loudmax": {
+    "thresh_db": {
+      "indice": 0,
+      "nombre": "Thresh",
+      "minimo": -30.0,
+      "maximo": -0.0
+    },
+    "output_db": {
+      "indice": 1,
+      "nombre": "Output",
+      "minimo": -30.0,
+      "maximo": -0.0
+    },
+    "fader_link": {
+      "indice": 2,
+      "nombre": "Fader Link",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "isp_detection": {
+      "indice": 3,
+      "nombre": "ISP Detection",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "large_gui": {
+      "indice": 4,
+      "nombre": "Large GUI",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "bypass": {
+      "indice": 5,
+      "nombre": "Bypass",
+      "minimo": 0.0,
+      "maximo": 1.0
+    }
+  },
   "tal-chorus-lx": {
     "volume": {
       "indice": 0,

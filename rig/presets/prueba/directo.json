@@ -3,7 +3,7 @@
   "nombre": "Directo",
   "estilo": "prueba",
   "bloques": [
-    { "tipo": "limitador", "plugin": "zam-maximx2", "parametros": {} }
+    { "tipo": "limitador", "plugin": "loudmax", "parametros": { "thresh_db": 0.0, "output_db": -1.0 } }
   ],
   "modelo_nam": null,
   "ir_caja": null,

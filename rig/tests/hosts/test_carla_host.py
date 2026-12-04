@@ -21,7 +21,10 @@ CATALOGO = {
     "zam-gate": {
         "threshold_db": {"indice": 5, "nombre": "Threshold", "minimo": -60.0, "maximo": 0.0},
         "sidechain": {"indice": 7, "nombre": "Sidechain", "minimo": 0.0, "maximo": 1.0},
-    }
+    },
+    "zam-maximx2": {
+        "threshold_db": {"indice": 6, "nombre": "Threshold", "minimo": -30.0, "maximo": 0.0},
+    },
 }
 
 
@@ -435,3 +438,10 @@ def test_despues_de_detener_se_puede_iniciar_y_cargar_de_nuevo(entorno, host):
     host.iniciar(CONFIG)
     host.cargar_preset(_preset())
     assert host.estado().preset_activo == "p1"
+
+
+def test_el_limitador_siempre_recibe_su_techo_seguro_por_osc(entorno, host):
+    host.cargar_preset(_preset())
+    limitador = 2  # tercer bloque de la cadena
+    esperado = (limitador, 6, pytest.approx(29 / 30))  # -1 dB en el rango -30 a 0
+    assert ("param", *esperado) in entorno.cliente.eventos

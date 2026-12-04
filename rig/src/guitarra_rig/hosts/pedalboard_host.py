@@ -129,6 +129,7 @@ class PedalboardHost:
     # --- preset y bypass ---
 
     def cargar_preset(self, preset: Preset) -> None:
+        preset = preset.con_limitador_seguro()  # el techo no depende del preset
         with self._lock:
             config = self._exigir_corriendo()
             inicio = self._reloj()
