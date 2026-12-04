@@ -136,7 +136,7 @@ def test_la_latencia_de_plugins_se_consulta_con_el_preset_cargado(tmp_path):
 
 def test_un_preset_que_no_se_puede_cargar_falla_antes_de_tocar_el_audio(tmp_path):
     entorno = EntornoFalso(tmp_path)
-    entorno.desinstalar("ZaMaximX2.vst3")
+    entorno.desinstalar("LoudMax.vst3")
     settings = RigSettings(
         GUITAR_RIG_DIR=tmp_path, GUITAR_RIG_VST3_DIR=entorno.carpeta_vst3, _env_file=None
     )
@@ -146,7 +146,7 @@ def test_un_preset_que_no_se_puede_cargar_falla_antes_de_tocar_el_audio(tmp_path
     def fabrica_host(settings, fabrica_stream):
         return PedalboardHost(settings, fabrica_stream=fabrica_stream, cargador=entorno.cargador)
 
-    with pytest.raises(Exception, match="ZaMaximX2"):
+    with pytest.raises(Exception, match="LoudMax"):
         correr_medicion_derivada(
             opciones,
             settings,
