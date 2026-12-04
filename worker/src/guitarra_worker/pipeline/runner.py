@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from guitarra_worker.api_client import ApiError, Job, LeaseLostError
-from guitarra_worker.pipeline.step import PipelineContext, Step, cache_key, step_cache_token
+from guitarra_worker.pipeline.step import PipelineContext, Step, song_cache_dir, step_cache_token
 
 log = logging.getLogger(__name__)
 
@@ -107,7 +107,7 @@ def run_pipeline(
     (RetryableStepError incluida; PermanentStepError también sube y el loop la informa como no
     reintentable) para que el loop decida el `fail`.
     """
-    song_dir = cache_dir / cache_key(job)
+    song_dir = song_cache_dir(cache_dir, job)
 
     def on_progress(message: str) -> None:
         log.info("[%s] %s", job.job_id, message)

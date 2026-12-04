@@ -3,10 +3,12 @@
 Salida: `{youtube_id, title, artist, duration_s, year, resolved_from}` donde `resolved_from` es
 `youtube`, `spotify` o `search`.
 
-Caché: si el trabajo llega con `youtube_id`, `song_dir` ya es `<cache>/<youtube_id>`. Si viene de
-Spotify o de una búsqueda, el runner no conoce todavía el video y `song_dir` queda como
-`<cache>/song-<id>`; ahí se guardan también el audio y los pasos siguientes. Alcanza porque la
-canción tiene un solo `song_id` y el reintento reusa la misma carpeta.
+Si el trabajo ya trae `youtube_id` se resuelve por ahí, sea cual sea `source` (la separación de una
+canción dada de alta por nombre no debe buscar otro video).
+
+Caché: ver `song_cache_dir`. Si viene de Spotify o de una búsqueda, el runner no conoce todavía el
+video y `song_dir` queda como `<cache>/song-<id>`; ahí se guardan también el audio y los pasos
+siguientes, y los trabajos posteriores de la misma canción reusan esa carpeta.
 """
 
 from typing import Any, Protocol
@@ -64,7 +66,7 @@ class SourceStep:
 
     def run(self, ctx: PipelineContext) -> dict[str, Any]:
         job = ctx.job
-        if job.source == "youtube" and job.youtube_id:
+        if job.youtube_id:  # video ya conocido (p. ej. la separación): nunca se vuelve a buscar
             return self._from_youtube(job.youtube_id)
         if job.source == "spotify" and job.spotify_id:
             return self._from_spotify(job.spotify_id)

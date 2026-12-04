@@ -124,6 +124,26 @@ def test_pedir_la_separacion_con_no_guitar_ya_subido_no_encola(client, songs, se
     assert separation_jobs(session, song.id) == []
 
 
+def test_pedir_la_separacion_forzada_encola_aunque_haya_no_guitar(client, songs, session):
+    song = new_song(songs)
+    add_no_guitar(session, song.id)
+    response = client.post(
+        "/api/v1/jobs/separations", json={"song_id": song.id, "force": True}, headers=WORKER
+    )
+    assert response.json()["status"] == "queued"
+    assert len(separation_jobs(session, song.id)) == 1
+
+
+def test_pedir_la_separacion_forzada_sigue_siendo_idempotente_si_hay_una_activa(
+    client, songs, session
+):
+    song = new_song(songs)
+    first = request_separation(client, song.id).json()
+    body = {"song_id": song.id, "force": True}
+    again = client.post("/api/v1/jobs/separations", json=body, headers=WORKER).json()
+    assert again == {"status": "already_active", "job_id": first["job_id"]}
+
+
 def test_pedir_la_separacion_tras_un_fallo_encola_de_nuevo(client, songs, session):
     song = new_song(songs)
     job_id = request_separation(client, song.id).json()["job_id"]

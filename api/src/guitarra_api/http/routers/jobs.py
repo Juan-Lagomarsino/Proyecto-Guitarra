@@ -62,7 +62,7 @@ def claim_job(body: ClaimRequest, queue: Queue) -> Any:
 @router.post("/separations")
 def request_separation(body: SeparationRequestIn, queue: Queue) -> SeparationRequestOut:
     """Encola la separación de una canción que ya existe (idempotente)."""
-    request = _guard(queue.request_separation, body.song_id)
+    request = _guard(queue.request_separation, body.song_id, body.force)
     return SeparationRequestOut(status=request.status, job_id=request.job_id)
 
 

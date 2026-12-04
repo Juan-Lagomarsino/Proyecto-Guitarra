@@ -117,6 +117,20 @@ def test_source_search_sin_resultados(job, tmp_path):
         SourceStep(FakeYoutube(), FakeSpotify()).run(ctx_for(search_job, tmp_path))
 
 
+class NoSearchYoutube(FakeYoutube):
+    def search(self, query, n=10):
+        raise AssertionError("no debería buscar en YouTube si el trabajo ya trae youtube_id")
+
+
+@pytest.mark.parametrize("source", ["search", "spotify", "youtube", None])
+def test_source_con_youtube_id_se_resuelve_por_el_id_sin_buscar(job, tmp_path, source):
+    video = VideoInfo("abc123", "De música ligera", "Soda Stereo", 210, 1990)
+    youtube = NoSearchYoutube(video=video)
+    ready = make_job(job, source=source, spotify_id="sp1", title="De música ligera")
+    out = SourceStep(youtube, FakeSpotify()).run(ctx_for(ready, tmp_path))
+    assert out["youtube_id"] == "abc123"
+
+
 def test_source_desconocida(job, tmp_path):
     weird = make_job(job, source=None, youtube_id=None)
     with pytest.raises(PermanentStepError):

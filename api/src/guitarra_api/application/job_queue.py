@@ -135,8 +135,10 @@ class JobQueue:
         self._session.commit()
         return job
 
-    def request_separation(self, song_id: int) -> SeparationRequest:
+    def request_separation(self, song_id: int, force: bool = False) -> SeparationRequest:
         """Encola la separación de una canción (canciones viejas); idempotente.
+
+        `force` encola aunque ya haya `no_guitar` (para rehacer uno incorrecto).
 
         Raises: JobNotFound si la canción no existe.
         """
@@ -144,7 +146,7 @@ class JobQueue:
         active = self._jobs.active_separation(song_id)
         if active is not None:
             return SeparationRequest("already_active", active.id)
-        if self._audio.get(song_id, NO_GUITAR) is not None:
+        if not force and self._audio.get(song_id, NO_GUITAR) is not None:
             return SeparationRequest("already_done", None)
         job, created = self._jobs.stage_separation(song_id)
         self._session.commit()

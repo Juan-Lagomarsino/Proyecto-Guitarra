@@ -81,6 +81,14 @@ describe('selector de fuente', () => {
     expect(radio).toHaveAccessibleDescription(text)
   })
 
+  it('el motivo de sin guitarra está en el DOM, visible y en su propia línea', () => {
+    setup(['original'], 'running')
+    const reason = screen.getByText('separando…')
+    expect(reason).toBeVisible()
+    expect(reason).toHaveClass('accompaniment__reason')
+    expect(reason.closest('label')).toHaveTextContent(/Sin guitarra/)
+  })
+
   it('no ofrece reintentar la separación', () => {
     setup(['original'], 'failed')
     expect(screen.queryByRole('button', { name: /reintentar/i })).toBeNull()

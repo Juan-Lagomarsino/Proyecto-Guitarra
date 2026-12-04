@@ -37,7 +37,7 @@ _SONG_DIR_NAME = re.compile(r"^song-(\d+)$")  # carpetas de Spotify/búsqueda: <
 
 
 class SeparationApi(Protocol):
-    def request_separation(self, song_id: int | str) -> str: ...
+    def request_separation(self, song_id: int | str, force: bool = False) -> str: ...
 
 
 class AudioApi(Protocol):
@@ -204,6 +204,23 @@ def upload_action(uploader: OriginalAudioUploader, *, force: bool = False) -> So
             uploader.upload(song.song_dir, song.song_id, force=force)
 
     return action
+
+
+def request_forced_separations(api: SeparationApi, song_ids: Sequence[int]) -> int:
+    """Re-encola la separación de esas canciones aunque ya tengan `no_guitar`.
+
+    Devuelve cuántas fallaron. Sirve para rehacer un sin guitarra incorrecto (F3-T12).
+    """
+    failed = 0
+    for song_id in song_ids:
+        try:
+            status = api.request_separation(song_id, force=True)
+        except ApiError as exc:
+            log.error("Canción %s: no se pudo encolar la separación: %s", song_id, exc)
+            failed += 1
+        else:
+            log.info("Separación forzada de la canción %s: %s", song_id, status)
+    return failed
 
 
 def separation_action(api: SeparationApi) -> SongAction:

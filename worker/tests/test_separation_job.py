@@ -5,7 +5,12 @@ import pytest
 
 from conftest import JOB, FakeApi
 from guitarra_worker.api_client import ApiClient, ApiError, Job, LeaseLostError
-from guitarra_worker.audio_upload import CachedSong, backfill, separation_action
+from guitarra_worker.audio_upload import (
+    CachedSong,
+    backfill,
+    request_forced_separations,
+    separation_action,
+)
 from guitarra_worker.config import Settings
 from guitarra_worker.loop import process_separation_job, run_loop
 from guitarra_worker.pipeline.step import PermanentStepError, RetryableStepError
@@ -52,6 +57,18 @@ def test_pedir_la_separacion_manda_el_song_id_y_devuelve_el_estado(make_client):
     client = ApiClient("http://api", "tok", "w1", transport=httpx.MockTransport(handler))
     assert client.request_separation(5) == "queued"
     assert seen == [("/api/v1/jobs/separations", b'{"song_id":5}', "Bearer tok")]
+
+
+def test_pedir_la_separacion_forzada_manda_force(make_client):
+    seen = []
+
+    def handler(request):
+        seen.append(request.read())
+        return httpx.Response(200, json={"status": "queued", "job_id": 9})
+
+    client = ApiClient("http://api", "tok", "w1", transport=httpx.MockTransport(handler))
+    assert client.request_separation(5, force=True) == "queued"
+    assert seen == [b'{"song_id":5,"force":true}']
 
 
 def test_pedir_la_separacion_con_error_de_la_api_falla(make_client):
@@ -174,10 +191,11 @@ class SeparationApi:
     def __init__(self, fail_for=()):
         self.requested, self.fail_for = [], set(fail_for)
 
-    def request_separation(self, song_id):
+    def request_separation(self, song_id, force=False):
         if song_id in self.fail_for:
             raise ApiError("caída")
         self.requested.append(song_id)
+        self.forced = force
         return "queued"
 
 
@@ -204,6 +222,18 @@ def test_backfill_sigue_si_falla_el_encolado_de_una(tmp_path):
     report = backfill(tmp_path, [separation_action(api)])
     assert api.requested == [2]
     assert len(report.failed) == 1 and len(report.done) == 1
+
+
+def test_reseparar_pide_la_separacion_forzada_solo_de_esas_canciones():
+    api = SeparationApi()
+    assert request_forced_separations(api, [3, 5]) == 0
+    assert api.requested == [3, 5] and api.forced is True
+
+
+def test_reseparar_informa_el_error_y_sigue():
+    api = SeparationApi(fail_for={3})
+    assert request_forced_separations(api, [3, 5]) == 1
+    assert api.requested == [5]
 
 
 def test_la_accion_ignora_canciones_sin_song_id(tmp_path):
