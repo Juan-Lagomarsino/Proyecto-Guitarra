@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Escucha de la separación de pistas (Demucs)</title>
+    <style>
+      :root { --fondo: #15171a; --panel: #1f2328; --texto: #e6e8eb; --tenue: #9aa3ad; --acento: #e8a33d; --borde: #343a41; }
+      body { background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+      h1 { font-size: 1.3rem; }
+      fieldset { border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; background: var(--panel); }
+      button, select { background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px; padding: 0.5rem 0.9rem; font: inherit; cursor: pointer; }
+      button.activo { border-color: var(--acento); color: var(--acento); }
+      .pistas { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+      .tenue { color: var(--tenue); font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Escucha de la separación de pistas (Demucs)</h1>
+    <p class="tenue">
+      Todas las versiones suenan sincronizadas: cambiás de una a otra sin perder el lugar. Fijate en la "sin guitarra":
+      ¿quedan restos de la guitarra (rasgueos fantasma, eco), o se llevó también la voz, el bajo o las teclas?
+      Recortes de 30 s (desde el segundo 60 de cada canción), en lazo.
+    </p>
+    <fieldset>
+      <legend>Canción</legend>
+      <select id="cancion"></select>
+      <button id="reproducir">Reproducir</button>
+    </fieldset>
+    <fieldset>
+      <legend>Versión</legend>
+      <div class="pistas" id="pistas"></div>
+    </fieldset>
+    <p id="estado" class="tenue" aria-live="polite"></p>
+    <script type="module" src="/separacion.js"></script>
+  </body>
+</html>

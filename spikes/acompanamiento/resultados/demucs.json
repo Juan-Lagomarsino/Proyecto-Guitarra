@@ -1,0 +1,256 @@
+{
+  "htdemucs_6s": {
+    "flaca": {
+      "modelo": "htdemucs_6s",
+      "cancion": "flaca",
+      "device": "cpu",
+      "duracion_s": 272.1,
+      "tiempo_s": 177.3,
+      "x_tiempo_real": 0.65,
+      "ram_pico_mb": 2258,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals",
+        "guitar",
+        "piano"
+      ],
+      "snr_suma_vs_original_db": 21.1,
+      "nivel_pistas_db": {
+        "bass": -22.9,
+        "drums": -23.3,
+        "guitar": -25.2,
+        "other": -27.4,
+        "piano": -45.6,
+        "vocals": -24.4
+      },
+      "nivel_mezcla_db": -16.5
+    },
+    "de-musica-ligera": {
+      "modelo": "htdemucs_6s",
+      "cancion": "de-musica-ligera",
+      "device": "cpu",
+      "duracion_s": 210.0,
+      "tiempo_s": 104.8,
+      "x_tiempo_real": 0.5,
+      "ram_pico_mb": 1992,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals",
+        "guitar",
+        "piano"
+      ],
+      "snr_suma_vs_original_db": 22.1,
+      "nivel_pistas_db": {
+        "bass": -18.8,
+        "drums": -21.9,
+        "guitar": -20.0,
+        "other": -33.0,
+        "piano": -45.4,
+        "vocals": -24.6
+      },
+      "nivel_mezcla_db": -13.9
+    },
+    "boys-dont-cry": {
+      "modelo": "htdemucs_6s",
+      "cancion": "boys-dont-cry",
+      "device": "cpu",
+      "duracion_s": 174.2,
+      "tiempo_s": 89.6,
+      "x_tiempo_real": 0.51,
+      "ram_pico_mb": 1686,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals",
+        "guitar",
+        "piano"
+      ],
+      "snr_suma_vs_original_db": 23.8,
+      "nivel_pistas_db": {
+        "bass": -21.8,
+        "drums": -18.8,
+        "guitar": -15.7,
+        "other": -50.9,
+        "piano": -74.5,
+        "vocals": -17.8
+      },
+      "nivel_mezcla_db": -11.1
+    },
+    "no-voy-en-tren": {
+      "modelo": "htdemucs_6s",
+      "cancion": "no-voy-en-tren",
+      "device": "cpu",
+      "duracion_s": 183.2,
+      "tiempo_s": 100.9,
+      "x_tiempo_real": 0.55,
+      "ram_pico_mb": 1765,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals",
+        "guitar",
+        "piano"
+      ],
+      "snr_suma_vs_original_db": 18.8,
+      "nivel_pistas_db": {
+        "bass": -26.9,
+        "drums": -21.6,
+        "guitar": -28.0,
+        "other": -30.2,
+        "piano": -39.1,
+        "vocals": -25.4
+      },
+      "nivel_mezcla_db": -17.1
+    },
+    "cerca-del-fuego": {
+      "modelo": "htdemucs_6s",
+      "cancion": "cerca-del-fuego",
+      "device": "cpu",
+      "duracion_s": 145.4,
+      "tiempo_s": 83.0,
+      "x_tiempo_real": 0.57,
+      "ram_pico_mb": 1568,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals",
+        "guitar",
+        "piano"
+      ],
+      "snr_suma_vs_original_db": 17.8,
+      "nivel_pistas_db": {
+        "bass": -23.8,
+        "drums": -22.0,
+        "guitar": -25.4,
+        "other": -32.7,
+        "piano": -52.6,
+        "vocals": -40.0
+      },
+      "nivel_mezcla_db": -17.7
+    }
+  },
+  "htdemucs": {
+    "flaca": {
+      "modelo": "htdemucs",
+      "cancion": "flaca",
+      "device": "cpu",
+      "duracion_s": 272.1,
+      "tiempo_s": 158.9,
+      "x_tiempo_real": 0.58,
+      "ram_pico_mb": 1909,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals"
+      ],
+      "snr_suma_vs_original_db": 31.3,
+      "nivel_pistas_db": {
+        "bass": -22.8,
+        "drums": -23.2,
+        "other": -21.8,
+        "vocals": -24.4
+      },
+      "nivel_mezcla_db": -16.5
+    },
+    "de-musica-ligera": {
+      "modelo": "htdemucs",
+      "cancion": "de-musica-ligera",
+      "device": "cpu",
+      "duracion_s": 210.0,
+      "tiempo_s": 164.3,
+      "x_tiempo_real": 0.78,
+      "ram_pico_mb": 1688,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals"
+      ],
+      "snr_suma_vs_original_db": 30.4,
+      "nivel_pistas_db": {
+        "bass": -18.9,
+        "drums": -21.8,
+        "other": -19.2,
+        "vocals": -24.3
+      },
+      "nivel_mezcla_db": -13.9
+    },
+    "boys-dont-cry": {
+      "modelo": "htdemucs",
+      "cancion": "boys-dont-cry",
+      "device": "cpu",
+      "duracion_s": 174.2,
+      "tiempo_s": 123.0,
+      "x_tiempo_real": 0.71,
+      "ram_pico_mb": 1546,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals"
+      ],
+      "snr_suma_vs_original_db": 29.9,
+      "nivel_pistas_db": {
+        "bass": -24.4,
+        "drums": -18.7,
+        "other": -15.0,
+        "vocals": -17.9
+      },
+      "nivel_mezcla_db": -11.1
+    },
+    "no-voy-en-tren": {
+      "modelo": "htdemucs",
+      "cancion": "no-voy-en-tren",
+      "device": "cpu",
+      "duracion_s": 183.2,
+      "tiempo_s": 92.5,
+      "x_tiempo_real": 0.5,
+      "ram_pico_mb": 1596,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals"
+      ],
+      "snr_suma_vs_original_db": 30.3,
+      "nivel_pistas_db": {
+        "bass": -27.2,
+        "drums": -21.2,
+        "other": -23.8,
+        "vocals": -25.4
+      },
+      "nivel_mezcla_db": -17.1
+    },
+    "cerca-del-fuego": {
+      "modelo": "htdemucs",
+      "cancion": "cerca-del-fuego",
+      "device": "cpu",
+      "duracion_s": 145.4,
+      "tiempo_s": 74.4,
+      "x_tiempo_real": 0.51,
+      "ram_pico_mb": 1494,
+      "stems": [
+        "drums",
+        "bass",
+        "other",
+        "vocals"
+      ],
+      "snr_suma_vs_original_db": 28.6,
+      "nivel_pistas_db": {
+        "bass": -24.0,
+        "drums": -21.7,
+        "other": -24.0,
+        "vocals": -39.1
+      },
+      "nivel_mezcla_db": -17.7
+    }
+  }
+}

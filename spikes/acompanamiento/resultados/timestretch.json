@@ -1,0 +1,487 @@
+{
+  "fecha": "2026-12-04T02:04:40.639Z",
+  "navegador": "156.0.8078.4",
+  "candidatos": {
+    "nativo": {
+      "x50": {
+        "posicion": {
+          "clics": 7,
+          "offsetMs": -32.3,
+          "desvioMs": 3.8,
+          "maxAbsMs": 37.3,
+          "maxAbsTrasOffsetMs": 7.5
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.995,
+            1.995,
+            2.067,
+            1.995,
+            1.995,
+            2.062,
+            1.995,
+            1.995,
+            2.059
+          ],
+          "maxDesvioMs": 67.5,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 73.8,
+          "caidaMaxDb": -20.6,
+          "segundos": 14.3
+        },
+        "senoSinLazo": {
+          "picoClicDb": 2.6,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 0.5
+      },
+      "x75": {
+        "posicion": {
+          "clics": 7,
+          "offsetMs": -19.8,
+          "desvioMs": 5,
+          "maxAbsMs": 27.3,
+          "maxAbsTrasOffsetMs": 7.5
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.33,
+            1.33,
+            1.372,
+            1.33,
+            1.33,
+            1.377,
+            1.33,
+            1.33,
+            1.372
+          ],
+          "maxDesvioMs": 44,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 80.8,
+          "caidaMaxDb": -20.4,
+          "segundos": 9.3
+        },
+        "senoSinLazo": {
+          "picoClicDb": 2.1,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 1.6
+      }
+    },
+    "signalsmith": {
+      "x50": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": 88.5,
+          "desvioMs": 0.3,
+          "maxAbsMs": 88.8,
+          "maxAbsTrasOffsetMs": 0.5
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            2,
+            2,
+            2.001,
+            1.998,
+            2.001,
+            1.999,
+            2,
+            2.001,
+            1.999
+          ],
+          "maxDesvioMs": 1.7,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 18.1,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 18.1,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 8.7
+      },
+      "x75": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": 103,
+          "desvioMs": 0.4,
+          "maxAbsMs": 103.5,
+          "maxAbsTrasOffsetMs": 0.8
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.335,
+            1.333,
+            1.333,
+            1.333,
+            1.334,
+            1.333,
+            1.334,
+            1.333,
+            1.334
+          ],
+          "maxDesvioMs": 1.8,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 18.7,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 18.7,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 9.3
+      }
+    },
+    "soundtouch": {
+      "x50": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": 49,
+          "desvioMs": 4.2,
+          "maxAbsMs": 54.5,
+          "maxAbsTrasOffsetMs": 6.1
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            2.008,
+            1.98,
+            2.008,
+            2.008,
+            1.98,
+            2.008,
+            2.008,
+            2.008,
+            1.98
+          ],
+          "maxDesvioMs": 19.8,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 71,
+          "caidaMaxDb": -0.6,
+          "segundos": 14.1
+        },
+        "senoSinLazo": {
+          "picoClicDb": 71,
+          "caidaMaxDb": -0.6,
+          "segundos": 14.1
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 22.2
+      },
+      "x75": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": 91.4,
+          "desvioMs": 4.4,
+          "maxAbsMs": 96.7,
+          "maxAbsTrasOffsetMs": 7.1
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.321,
+            1.341,
+            1.321,
+            1.341,
+            1.341,
+            1.321,
+            1.341,
+            1.324,
+            1.338
+          ],
+          "maxDesvioMs": 12.3,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 55,
+          "caidaMaxDb": -0.8,
+          "segundos": 9
+        },
+        "senoSinLazo": {
+          "picoClicDb": 55,
+          "caidaMaxDb": -0.8,
+          "segundos": 9.1
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 4.9
+      }
+    },
+    "rubberband_r2": {
+      "x50": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": -12.8,
+          "desvioMs": 0.4,
+          "maxAbsMs": 13.5,
+          "maxAbsTrasOffsetMs": 0.7
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            2.002,
+            1.998,
+            2,
+            2.002,
+            1.998,
+            2,
+            2.002,
+            1.998,
+            2
+          ],
+          "maxDesvioMs": 2,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 13.3,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 6.3,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "renderMs": 814.5999999996275,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 0.9
+      },
+      "x75": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": -6.9,
+          "desvioMs": 0.1,
+          "maxAbsMs": 7.1,
+          "maxAbsTrasOffsetMs": 0.2
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.333,
+            1.333,
+            1.333,
+            1.333,
+            1.333,
+            1.333,
+            1.333,
+            1.333,
+            1.333
+          ],
+          "maxDesvioMs": 0.2,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 23.2,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 5.9,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "renderMs": 530.2999999988824,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 0.2
+      }
+    },
+    "rubberband_r3": {
+      "x50": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": -3.3,
+          "desvioMs": 0.4,
+          "maxAbsMs": 3.9,
+          "maxAbsTrasOffsetMs": 0.6
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.998,
+            2.001,
+            2,
+            1.998,
+            2.001,
+            2,
+            1.998,
+            2.001,
+            2
+          ],
+          "maxDesvioMs": 1.8,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 23.6,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 6.6,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "renderMs": 3681.300000000745,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 1.2
+      },
+      "x75": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": -1.5,
+          "desvioMs": 0.3,
+          "maxAbsMs": 2,
+          "maxAbsTrasOffsetMs": 0.4
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.332,
+            1.334,
+            1.334,
+            1.332,
+            1.334,
+            1.334,
+            1.332,
+            1.334,
+            1.334
+          ],
+          "maxDesvioMs": 1,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 9.8,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 5.7,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "renderMs": 3103.7000000011176,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 0.8
+      }
+    },
+    "prerender": {
+      "x50": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": -17,
+          "desvioMs": 0.3,
+          "maxAbsMs": 17.5,
+          "maxAbsTrasOffsetMs": 0.4
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.998,
+            2.001,
+            2,
+            1.998,
+            2.001,
+            2,
+            1.998,
+            2.001,
+            2
+          ],
+          "maxDesvioMs": 1.5,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 5.6,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 6,
+          "caidaMaxDb": -0.5,
+          "segundos": 14.2
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 6.3
+      },
+      "x75": {
+        "posicion": {
+          "clics": 6,
+          "offsetMs": -8.3,
+          "desvioMs": 0.3,
+          "maxAbsMs": 8.7,
+          "maxAbsTrasOffsetMs": 0.4
+        },
+        "lazoClics": {
+          "clics": 10,
+          "intervalos": [
+            1.332,
+            1.334,
+            1.334,
+            1.332,
+            1.334,
+            1.334,
+            1.332,
+            1.334,
+            1.334
+          ],
+          "maxDesvioMs": 1,
+          "sobrantes": 0,
+          "faltantes": 0
+        },
+        "lazoTono": {
+          "picoClicDb": 5,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.2
+        },
+        "senoSinLazo": {
+          "picoClicDb": 5.3,
+          "caidaMaxDb": -0.5,
+          "segundos": 9.1
+        },
+        "renderMs": null,
+        "outputLatencyMs": 40,
+        "cpuPorcentajeNucleo": 5.5
+      }
+    }
+  },
+  "cpuBasePorcentaje": 0.2
+}
