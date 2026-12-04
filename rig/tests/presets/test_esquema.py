@@ -186,3 +186,9 @@ def test_listar_carpeta_inexistente(tmp_path):
 
 def test_listar_carpeta_vacia(tmp_path):
     assert listar_presets(tmp_path) == []
+
+
+@pytest.mark.parametrize("campo", ["modelo_nam", "ir_caja"])
+def test_modelo_e_ir_vacios_rechazados(campo):
+    with pytest.raises(ValidationError):
+        Preset.model_validate(_preset([_b("limitador")], **{campo: ""}))

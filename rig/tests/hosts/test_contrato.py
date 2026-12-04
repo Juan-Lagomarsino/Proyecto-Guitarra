@@ -206,3 +206,14 @@ def test_bypass_total_deja_el_limitador_activo(host):
     assert host.limitador_activo
     host.bypass_total(False)
     assert not host.estado().bypass_total
+
+
+def test_detener_olvida_el_preset_y_el_bypass(host):
+    host.cargar_preset(_preset_con_gate())
+    host.bypass_total(True)
+    host.detener()
+    host.iniciar(CONFIG)
+    estado = host.estado()
+    assert estado.preset_activo is None
+    assert estado.bypass_total is False
+    assert estado.bloques_en_bypass == frozenset()

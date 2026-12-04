@@ -42,7 +42,8 @@ class HostFalso:
         self._estado = replace(self._estado, corriendo=True)
 
     def detener(self) -> None:
-        self._estado = replace(self._estado, corriendo=False)
+        self.preset = None
+        self._estado = EstadoHost()
 
     def cargar_preset(self, preset: Preset) -> None:
         if not self._estado.corriendo:

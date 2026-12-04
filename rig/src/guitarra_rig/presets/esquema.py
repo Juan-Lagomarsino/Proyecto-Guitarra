@@ -50,8 +50,8 @@ class Preset(BaseModel):
     nombre: str = Field(min_length=1)
     estilo: str = Field(min_length=1)
     bloques: list[Bloque]
-    modelo_nam: str | None = None  # relativo a la carpeta de modelos
-    ir_caja: str | None = None  # relativo a la carpeta de IR
+    modelo_nam: str | None = Field(default=None, min_length=1)  # relativo a la carpeta de modelos
+    ir_caja: str | None = Field(default=None, min_length=1)  # relativo a la carpeta de IR
     tags: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")

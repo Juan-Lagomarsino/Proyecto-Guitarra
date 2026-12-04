@@ -68,7 +68,7 @@ class RigHost(Protocol):
         ...
 
     def detener(self) -> None:
-        """Cierra el stream. Idempotente: sin iniciar no hace nada."""
+        """Cierra el stream y olvida preset y bypass. Idempotente: sin iniciar no hace nada."""
         ...
 
     def cargar_preset(self, preset: Preset) -> None:
