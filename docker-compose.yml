@@ -28,11 +28,16 @@ services:
       GUITAR_API_TOKEN: ${GUITAR_API_TOKEN:-}
       GUITAR_WORKER_TOKEN: ${GUITAR_WORKER_TOKEN:-}
       GUITAR_JOB_LEASE_SECONDS: ${GUITAR_JOB_LEASE_SECONDS:-300}
+      GUITAR_AUDIO_DIR: /app/audio
+      GUITAR_AUDIO_MAX_MB: ${GUITAR_AUDIO_MAX_MB:-200}
     ports:
       - "127.0.0.1:${API_PORT:-8000}:8000"
+    volumes:
+      - audio:/app/audio
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   pgdata:
+  audio:

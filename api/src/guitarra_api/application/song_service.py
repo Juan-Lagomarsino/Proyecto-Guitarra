@@ -1,7 +1,7 @@
 """Casos de uso de la biblioteca de canciones (Explorar)."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -10,6 +10,7 @@ from guitarra_api.domain.chart_diff import diff_charts
 from guitarra_api.domain.song_chart import SongChartContent
 from guitarra_api.domain.song_source import ParsedSongUrl, parse_song_url
 from guitarra_api.infra.db.models import Song, SongChart
+from guitarra_api.infra.db.repositories.audio import AudioRepository
 from guitarra_api.infra.db.repositories.jobs import JobRepository
 from guitarra_api.infra.db.repositories.songs import USER_ORIGIN, SongRepository
 
@@ -54,6 +55,7 @@ class SongEntry:
     song: Song
     current_step: str | None
     error: str | None = None
+    audio_kinds: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -73,6 +75,7 @@ class SongService:
         self._session = session
         self._repo = SongRepository(session)
         self._jobs = JobRepository(session)
+        self._audio = AudioRepository(session)
 
     def add_from_url(self, url: str) -> CreatedSong:
         """Raises: InvalidSongUrlError si el link no es de YouTube ni de un tema de Spotify."""
@@ -99,7 +102,8 @@ class SongService:
         return [self._entry(song) for song in self._repo.list_songs()]
 
     def get_detail(self, song_id: int) -> SongEntry:
-        return self._entry(self._get(song_id))
+        entry = self._entry(self._get(song_id))
+        return replace(entry, audio_kinds=tuple(self._audio.kinds(song_id)))
 
     def current_chart(self, song_id: int, instrument: str) -> SongChart:
         self._get(song_id)

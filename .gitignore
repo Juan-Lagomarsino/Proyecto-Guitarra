@@ -19,3 +19,4 @@ spikes/analisis/.venv/
 
 # tsc -b
 ui/tsconfig.tsbuildinfo
+audio-data/
