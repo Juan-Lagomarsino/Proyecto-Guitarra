@@ -1,6 +1,6 @@
 # Fase 3 — Acompañamiento
 
-Estado: **en curso** (plan aprobado por Juan Pedro el 2026-12-03)
+Estado: **cerrada, pendiente de demo** (plan aprobado por Juan Pedro el 2026-12-03)
 Referencia: `docs/PLAN.md` § Explorar (acompañamiento), § Pipeline (paso 3, Demucs), § Contratos de API (`GET /songs/{id}/audio/{tipo}`), § Rig › Acompañamiento por el Rig (solo como contexto: en esta fase todo suena por el navegador), ADR 0004 (audio en el navegador) y ADR 0007 (Demucs en Fase 3).
 
 ## Criterios de aceptación de la fase (del plan)
@@ -46,8 +46,8 @@ Leyenda: **Ola** = tareas independientes entre sí, en paralelo (worktree propio
 | F3-T08 | 1 | UI: backing generado (batería + bajo + acordes) desde el chart | T03 | hecha (falta escucha de alineación en T11) |
 | F3-T09 | 2 | UI: panel de acompañamiento en la vista de canción (selector, velocidad, loop) | T04, T06–T08 | hecha |
 | F3-T10 | 3 | UI: mástil, tab y línea de tiempo siguen al audio | T09 | hecha |
-| F3-T11 | 4 | Validación con las 5 canciones, E2E, README y cierre | todas | pendiente |
-| F3-T12 | 5 | Arreglo: la separación reusa el audio del análisis (no vuelve a buscar en YouTube) | T05, T11 | pendiente |
+| F3-T11 | 4 | Validación con las 5 canciones, E2E, README y cierre | todas | hecha |
+| F3-T12 | 5 | Arreglo: la separación reusa el audio del análisis (no vuelve a buscar en YouTube) | T05, T11 | hecha |
 
 ### F3-T01 — Spike de time-stretch y Demucs
 
@@ -126,3 +126,31 @@ Aprobó las tres propuestas:
 1. **Tab sincronizada:** sin riffs hasta la Fase 5, propongo que la tab que avanza sea la de los ciclos de acordes con rasgueo de cada sección (lo que ya generan los ejercicios de canción). Aprobado.
 2. **Calidad del time-stretch:** el spike deja una página para comparar los candidatos a 50 %. Necesito tu oído ahí (10 minutos) antes de cerrar el ADR 0013. Aprobado: el spike frena ahí hasta que escuche.
 3. **Tiempo de Demucs:** en CPU puede tardar varios minutos por canción. Como corre aparte y no frena el chart, propongo aceptarlo y solo probar GPU si instala limpio. Aprobado.
+
+## Resumen de cierre
+
+Cierre el 2026-12-04. Tareas F3-T01 a F3-T12 hechas; F3-T12 (la separación reusa el audio del análisis) surgió de la validación.
+
+### Criterios, uno por uno
+
+| # | Criterio | Estado | Evidencia |
+| --- | --- | --- | --- |
+| 1 | Selector con las 4 opciones: metrónomo/batería, original, sin guitarra (experimental), backing generado | Cumple | Panel en la vista de canción (F3-T09). E2E `e2e/tests/z2-acompanamiento.spec.ts`: las 4 opciones con sus estados ("sin guitarra" deshabilitada con "separando…" y habilitada con "experimental" cuando hay pista). Corrida real: las 5 canciones con `original` y `no_guitar` en la API, `separation: done` (`fase-3/validacion.md`, paso 3; "De música ligera" re-separada tras F3-T12, correlación 0,87-0,96 y 0 ms de desfase). Capturas en `fase-3/capturas/`. |
+| 2 | Velocidad de 50 % a 100 % sin cambio de tono; loop A-B por sección | Cumple (calidad sonora a confirmar de oído) | signalsmith-stretch (ADR 0013). Motor real: lo que se oye contra el transporte, error máx. 6,4 ms a 100 % y 1,4 ms a 60 %, sin re-sincronizaciones (F3-T06). Loop de 8-15 s, 5 vueltas, a 100 % y 50 % con audio real: sin deriva ni huecos (validación, paso 5). E2E: a 50 % la posición avanza a la mitad y el loop vuelve al inicio de la sección. |
+| 3 | El mástil y la tab avanzan sincronizados con el audio | Cumple | F3-T10: sección y acorde activos en la línea de tiempo, forma del acorde en el mástil y tab de la sección (ciclos de acordes con rasgueo, decisión de Juan Pedro) nota a nota; compensa `outputLatency`. Tests con reloj falso a 100 %, 50 % y en la vuelta del loop; E2E: el resaltado cambia con el audio. Metrónomo y backing caen sobre los beats del chart con error 0,000 ms (validación, paso 6). |
+
+### Suites al cierre
+
+Core 350, API 815, worker 413 (+1 salteado: integración con Demucs real, se activa con `GUITAR_TEST_DEMUCS=1`), UI 647, E2E 20 de 20 (`scripts/e2e.ps1`). ruff, eslint, prettier y tsc limpios.
+
+### Decisiones registradas
+
+ADR 0013 (time-stretch: signalsmith; elegido por el orquestador a pedido de Juan Pedro, sin la escucha a ciegas), 0014 (Demucs `htdemucs_6s` en CPU, como trabajo aparte), 0015 (audio por la API), 0016 (backing con síntesis Web Audio).
+
+### Desvíos y pendientes
+
+- **Metrónomo junto con el original:** las decisiones de partida decían que el metrónomo podía sonar junto con el original; F3-T09 dejó las fuentes excluyentes (el criterio del plan habla de un selector). Se puede sumar como capa opcional si Juan Pedro lo quiere.
+- **Para la demo, de oído:** calidad del time-stretch a 50 % y 75 %, restos de guitarra en "sin guitarra", timbre del backing, empalme del loop (validación B2: un salto en 30 bordes y una re-sincronización de más en 1 de 6 corridas), y el motivo "separando…" visible a 375 px (la captura de 375 px se toma con la pista ya disponible).
+- **Menores aceptados:** el resaltado puede mostrar el final del loop durante ~100 ms al arrancar justo en A con metrónomo o backing; el mástil no dibuja la cejilla (Fretboard no la soporta con eventos); subida de audio con escritura bloqueante en la API (un usuario); la tab de sección se arma en la UI porque la Notation de los ejercicios de canción no trae eventos.
+- Las cachés de `song-4` a `song-6` perdieron el paso `no_guitar` al borrar los duplicados del bug B1; en la API siguen con su pista. Una re-separación vuelve a correr Demucs sin descargar.
+
