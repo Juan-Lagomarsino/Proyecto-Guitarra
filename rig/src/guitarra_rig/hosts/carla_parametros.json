@@ -1,0 +1,398 @@
+{
+  "dragonfly-hall": {
+    "dry_level": {
+      "indice": 2,
+      "nombre": "Dry Level",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "early_level": {
+      "indice": 3,
+      "nombre": "Early Level",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "late_level": {
+      "indice": 4,
+      "nombre": "Late Level",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "size_m": {
+      "indice": 5,
+      "nombre": "Size",
+      "minimo": 10.0,
+      "maximo": 60.0
+    },
+    "width": {
+      "indice": 6,
+      "nombre": "Width",
+      "minimo": 50.0,
+      "maximo": 150.0
+    },
+    "predelay_ms": {
+      "indice": 7,
+      "nombre": "Predelay",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "diffuse": {
+      "indice": 8,
+      "nombre": "Diffuse",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "low_cut_hz": {
+      "indice": 9,
+      "nombre": "Low Cut",
+      "minimo": 0.0,
+      "maximo": 200.0
+    },
+    "low_cross_hz": {
+      "indice": 10,
+      "nombre": "Low Cross",
+      "minimo": 200.0,
+      "maximo": 1200.0
+    },
+    "low_mult_x": {
+      "indice": 11,
+      "nombre": "Low Mult",
+      "minimo": 0.5,
+      "maximo": 2.5
+    },
+    "high_cut_hz": {
+      "indice": 12,
+      "nombre": "High Cut",
+      "minimo": 1000.0,
+      "maximo": 16000.0
+    },
+    "high_cross_hz": {
+      "indice": 13,
+      "nombre": "High Cross",
+      "minimo": 1000.0,
+      "maximo": 16000.0
+    },
+    "high_mult_x": {
+      "indice": 14,
+      "nombre": "High Mult",
+      "minimo": 0.2,
+      "maximo": 1.2
+    },
+    "spin_hz": {
+      "indice": 15,
+      "nombre": "Spin",
+      "minimo": 0.0,
+      "maximo": 10.0
+    },
+    "wander_ms": {
+      "indice": 16,
+      "nombre": "Wander",
+      "minimo": 0.0,
+      "maximo": 40.0
+    },
+    "decay_s": {
+      "indice": 17,
+      "nombre": "Decay",
+      "minimo": 0.1,
+      "maximo": 10.0
+    },
+    "early_send": {
+      "indice": 18,
+      "nombre": "Early Send",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "modulation": {
+      "indice": 19,
+      "nombre": "Modulation",
+      "minimo": 0.0,
+      "maximo": 100.0
+    }
+  },
+  "dragonfly-room": {
+    "dry_level": {
+      "indice": 2,
+      "nombre": "Dry Level",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "early_level": {
+      "indice": 3,
+      "nombre": "Early Level",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "early_send": {
+      "indice": 4,
+      "nombre": "Early Send",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "late_level": {
+      "indice": 5,
+      "nombre": "Late Level",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "size_m": {
+      "indice": 6,
+      "nombre": "Size",
+      "minimo": 8.0,
+      "maximo": 32.0
+    },
+    "width": {
+      "indice": 7,
+      "nombre": "Width",
+      "minimo": 50.0,
+      "maximo": 150.0
+    },
+    "predelay_ms": {
+      "indice": 8,
+      "nombre": "Predelay",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "decay_s": {
+      "indice": 9,
+      "nombre": "Decay",
+      "minimo": 0.1,
+      "maximo": 10.0
+    },
+    "diffuse": {
+      "indice": 10,
+      "nombre": "Diffuse",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "spin_hz": {
+      "indice": 11,
+      "nombre": "Spin",
+      "minimo": 0.0,
+      "maximo": 5.0
+    },
+    "wander": {
+      "indice": 12,
+      "nombre": "Wander",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "high_cut_hz": {
+      "indice": 13,
+      "nombre": "High Cut",
+      "minimo": 1000.0,
+      "maximo": 16000.0
+    },
+    "early_damp_hz": {
+      "indice": 14,
+      "nombre": "Early Damp",
+      "minimo": 1000.0,
+      "maximo": 16000.0
+    },
+    "late_damp_hz": {
+      "indice": 15,
+      "nombre": "Late Damp",
+      "minimo": 1000.0,
+      "maximo": 16000.0
+    },
+    "low_boost": {
+      "indice": 16,
+      "nombre": "Low Boost",
+      "minimo": 0.0,
+      "maximo": 100.0
+    },
+    "boost_freq_hz": {
+      "indice": 17,
+      "nombre": "Boost Freq",
+      "minimo": 50.0,
+      "maximo": 1050.0
+    },
+    "low_cut_hz": {
+      "indice": 18,
+      "nombre": "Low Cut",
+      "minimo": 0.0,
+      "maximo": 200.0
+    }
+  },
+  "tal-chorus-lx": {
+    "volume": {
+      "indice": 0,
+      "nombre": "Volume",
+      "minimo": 0.0,
+      "maximo": 10.0
+    },
+    "dry_wet": {
+      "indice": 1,
+      "nombre": "Dry / Wet",
+      "minimo": 0.0,
+      "maximo": 10.0
+    },
+    "stereo": {
+      "indice": 2,
+      "nombre": "Stereo",
+      "minimo": 0.0,
+      "maximo": 10.0
+    },
+    "chorus_1": {
+      "indice": 3,
+      "nombre": "Chorus 1",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "chorus_2": {
+      "indice": 4,
+      "nombre": "Chorus 2",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "compatible_with_version_1_3_1": {
+      "indice": 5,
+      "nombre": "Compatible with version <= 1.3.1",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "bypass": {
+      "indice": 6,
+      "nombre": "Bypass",
+      "minimo": 0.0,
+      "maximo": 1.0
+    }
+  },
+  "zam-delay": {
+    "invert": {
+      "indice": 3,
+      "nombre": "Invert",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "time_ms": {
+      "indice": 4,
+      "nombre": "Time",
+      "minimo": 1.0,
+      "maximo": 8000.0
+    },
+    "sync_bpm": {
+      "indice": 5,
+      "nombre": "Sync BPM",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "lpf_hz": {
+      "indice": 6,
+      "nombre": "LPF",
+      "minimo": 20.0,
+      "maximo": 20000.0
+    },
+    "output_gain_db": {
+      "indice": 8,
+      "nombre": "Output Gain",
+      "minimo": -60.0,
+      "maximo": 0.0
+    },
+    "dry_wet": {
+      "indice": 9,
+      "nombre": "Dry/Wet",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "feedback": {
+      "indice": 10,
+      "nombre": "Feedback",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "delaytime_ms": {
+      "indice": 11,
+      "nombre": "Delaytime",
+      "minimo": 1.0,
+      "maximo": 8000.0
+    }
+  },
+  "zam-gate": {
+    "attack_ms": {
+      "indice": 3,
+      "nombre": "Attack",
+      "minimo": 0.1,
+      "maximo": 500.0
+    },
+    "release_ms": {
+      "indice": 4,
+      "nombre": "Release",
+      "minimo": 0.1,
+      "maximo": 500.0
+    },
+    "threshold_db": {
+      "indice": 5,
+      "nombre": "Threshold",
+      "minimo": -60.0,
+      "maximo": 0.0
+    },
+    "makeup_db": {
+      "indice": 6,
+      "nombre": "Makeup",
+      "minimo": -30.0,
+      "maximo": 30.0
+    },
+    "sidechain": {
+      "indice": 7,
+      "nombre": "Sidechain",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "max_gate_close_db": {
+      "indice": 8,
+      "nombre": "Max gate close",
+      "minimo": -50.0,
+      "maximo": 0.0
+    },
+    "mode_open_shut": {
+      "indice": 9,
+      "nombre": "Mode open/shut",
+      "minimo": 0.0,
+      "maximo": 1.0
+    },
+    "output_level_db": {
+      "indice": 10,
+      "nombre": "Output Level",
+      "minimo": -45.0,
+      "maximo": 20.0
+    },
+    "gain_reduction_db": {
+      "indice": 11,
+      "nombre": "Gain Reduction",
+      "minimo": 0.0,
+      "maximo": 40.0
+    }
+  },
+  "zam-maximx2": {
+    "release_ms": {
+      "indice": 4,
+      "nombre": "Release",
+      "minimo": 1.0,
+      "maximo": 100.0
+    },
+    "input_gain_db": {
+      "indice": 5,
+      "nombre": "Input Gain",
+      "minimo": -20.0,
+      "maximo": 20.0
+    },
+    "threshold_db": {
+      "indice": 6,
+      "nombre": "Threshold",
+      "minimo": -30.0,
+      "maximo": 0.0
+    },
+    "gain_reduction_db": {
+      "indice": 7,
+      "nombre": "Gain Reduction",
+      "minimo": 0.0,
+      "maximo": 40.0
+    },
+    "output_level_db": {
+      "indice": 8,
+      "nombre": "Output Level",
+      "minimo": -45.0,
+      "maximo": 0.0
+    }
+  }
+}
