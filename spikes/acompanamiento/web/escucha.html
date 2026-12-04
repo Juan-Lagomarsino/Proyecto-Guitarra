@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Escucha a ciegas: velocidad sin cambiar el tono</title>
+    <style>
+      :root {
+        --fondo: #15171a;
+        --panel: #1f2328;
+        --texto: #e6e8eb;
+        --tenue: #9aa3ad;
+        --acento: #e8a33d;
+        --borde: #343a41;
+      }
+      body { background: var(--fondo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+      h1 { font-size: 1.3rem; }
+      fieldset { border: 1px solid var(--borde); border-radius: 8px; margin: 1rem 0; background: var(--panel); }
+      label { margin-right: 1rem; }
+      button, select, input { background: var(--fondo); color: var(--texto); border: 1px solid var(--borde); border-radius: 6px; padding: 0.4rem 0.7rem; font: inherit; }
+      button { cursor: pointer; }
+      button.activo { border-color: var(--acento); color: var(--acento); }
+      .letras { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+      .letras button { min-width: 4.5rem; font-size: 1.3rem; padding: 0.7rem 1rem; }
+      .candidato { display: inline-flex; flex-direction: column; gap: 0.3rem; align-items: stretch; }
+      .tenue { color: var(--tenue); font-size: 0.9rem; }
+      #estado { min-height: 1.5rem; color: var(--acento); }
+      pre { background: var(--panel); border: 1px solid var(--borde); padding: 0.7rem; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Escucha a ciegas: velocidad sin cambiar el tono</h1>
+    <p class="tenue">
+      Cada letra es un método distinto de bajar la velocidad. No sabés cuál es cuál hasta apretar "Revelar".
+      Al cambiar de letra el lazo vuelve a empezar en A, así comparás lo mismo. Escuchá con auriculares.
+      Poné un puntaje de 1 (feo: eco, burbujeo, graves flojos, clic en el lazo) a 5 (suena como la canción, solo más lenta).
+    </p>
+
+    <fieldset>
+      <legend>Qué escuchar</legend>
+      <label>Canción <select id="cancion"></select></label>
+      <label>Velocidad
+        <select id="velocidad"><option value="0.5">50 %</option><option value="0.75">75 %</option></select>
+      </label>
+      <label>A (s) <input id="a" type="number" min="0" max="28" step="0.5" value="5" style="width: 5rem" /></label>
+      <label>B (s) <input id="b" type="number" min="1" max="30" step="0.5" value="13" style="width: 5rem" /></label>
+      <p class="tenue">Los recortes duran 30 s; el lazo A-B repite el tramo entre A y B sin parar.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Candidatos</legend>
+      <div class="letras" id="letras"></div>
+      <p><button id="original">Referencia: original a 100 %</button> <button id="parar">Parar</button></p>
+      <p id="estado" aria-live="polite"></p>
+      <p class="tenue">Posición informada por el método: <span id="posicion">-</span> s</p>
+    </fieldset>
+
+    <p><button id="revelar">Revelar cuál era cuál</button></p>
+    <pre id="resultado" hidden></pre>
+    <script type="module" src="/escucha.js"></script>
+  </body>
+</html>

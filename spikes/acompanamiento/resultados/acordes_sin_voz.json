@@ -1,0 +1,187 @@
+{
+  "flaca": {
+    "original": {
+      "btc_s": 3.4,
+      "metrica": {
+        "secciones": 5,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      }
+    },
+    "sin_voz": {
+      "btc_s": 1.9,
+      "metrica": {
+        "secciones": 5,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.977
+    },
+    "sin_guitarra": {
+      "btc_s": 2.1,
+      "metrica": {
+        "secciones": 5,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.952
+    },
+    "armonica": {
+      "btc_s": 2.2,
+      "metrica": {
+        "secciones": 5,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.966
+    }
+  },
+  "de-musica-ligera": {
+    "original": {
+      "btc_s": 1.5,
+      "metrica": {
+        "secciones": 10,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      }
+    },
+    "sin_voz": {
+      "btc_s": 1.5,
+      "metrica": {
+        "secciones": 10,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.956
+    },
+    "sin_guitarra": {
+      "btc_s": 1.5,
+      "metrica": {
+        "secciones": 10,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.85
+    },
+    "armonica": {
+      "btc_s": 1.6,
+      "metrica": {
+        "secciones": 10,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.897
+    }
+  },
+  "boys-dont-cry": {
+    "original": {
+      "btc_s": 1.3,
+      "metrica": {
+        "secciones": 12,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      }
+    },
+    "sin_voz": {
+      "btc_s": 1.4,
+      "metrica": {
+        "secciones": 12,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.851
+    },
+    "sin_guitarra": {
+      "btc_s": 1.3,
+      "metrica": {
+        "secciones": 12,
+        "coincide": 0.917,
+        "exacta": 0.417,
+        "puntaje_medio": 0.885
+      },
+      "acuerdo_con_original": 0.286
+    },
+    "armonica": {
+      "btc_s": 1.3,
+      "metrica": {
+        "secciones": 12,
+        "coincide": 1.0,
+        "exacta": 1.0,
+        "puntaje_medio": 1.0
+      },
+      "acuerdo_con_original": 0.843
+    }
+  },
+  "no-voy-en-tren": {
+    "original": {
+      "btc_s": 1.4,
+      "metrica": {
+        "secciones": 1,
+        "coincide": 0.0,
+        "exacta": 0.0,
+        "puntaje_medio": 0.636
+      }
+    },
+    "sin_voz": {
+      "btc_s": 1.4,
+      "metrica": {
+        "secciones": 1,
+        "coincide": 0.0,
+        "exacta": 0.0,
+        "puntaje_medio": 0.636
+      },
+      "acuerdo_con_original": 0.774
+    },
+    "sin_guitarra": {
+      "btc_s": 1.3,
+      "metrica": {
+        "secciones": 1,
+        "coincide": 0.0,
+        "exacta": 0.0,
+        "puntaje_medio": 0.636
+      },
+      "acuerdo_con_original": 0.646
+    },
+    "armonica": {
+      "btc_s": 1.4,
+      "metrica": {
+        "secciones": 1,
+        "coincide": 0.0,
+        "exacta": 0.0,
+        "puntaje_medio": 0.727
+      },
+      "acuerdo_con_original": 0.737
+    }
+  },
+  "cerca-del-fuego": {
+    "original": {
+      "btc_s": 1.0,
+      "metrica": null
+    },
+    "sin_voz": {
+      "btc_s": 1.1,
+      "metrica": null,
+      "acuerdo_con_original": 0.695
+    },
+    "sin_guitarra": {
+      "btc_s": 1.1,
+      "metrica": null,
+      "acuerdo_con_original": 0.532
+    },
+    "armonica": {
+      "btc_s": 1.1,
+      "metrica": null,
+      "acuerdo_con_original": 0.622
+    }
+  }
+}
