@@ -2,7 +2,7 @@
 
 import csv
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -42,9 +42,13 @@ def _carpeta_mediciones() -> Path:
     return Path(configurada) if configurada else _CARPETA_POR_DEFECTO
 
 
-def ruta_csv_por_defecto(config: Configuracion, fecha: datetime) -> Path:
+def ruta_csv_por_defecto(
+    config: Configuracion, fecha: datetime, etiqueta: str | None = None
+) -> Path:
+    """`etiqueta` (p. ej. el host) distingue las mediciones de host de las del driver solo."""
     sello = fecha.strftime("%Y%m%d-%H%M%S")
-    return _carpeta_mediciones() / f"latencia-{config.driver}-{config.buffer}-{sello}.csv"
+    prefijo = f"{etiqueta}-" if etiqueta else ""
+    return _carpeta_mediciones() / f"latencia-{prefijo}{config.driver}-{config.buffer}-{sello}.csv"
 
 
 def escribir_csv(
@@ -52,14 +56,21 @@ def escribir_csv(
     config: Configuracion,
     retardos_muestras: Sequence[int],
     fecha: datetime,
+    extras: Mapping[str, str] | None = None,
+    por_fila: Mapping[str, Sequence[str]] | None = None,
 ) -> None:
-    """`fecha` debe llevar zona horaria explícita (UTC o America/Montevideo)."""
+    """`fecha` debe llevar zona horaria explícita (UTC o America/Montevideo).
+
+    `extras` agrega columnas (mismo valor en todas las filas) después de las del medidor y
+    `por_fila` otras con un valor por repetición (misma cantidad que `retardos_muestras`)."""
+    extras = extras or {}
+    por_fila = por_fila or {}
     if fecha.tzinfo is None:
         raise ValueError("la fecha necesita zona horaria explícita")
     destino.parent.mkdir(parents=True, exist_ok=True)
     with destino.open("w", encoding="utf-8", newline="") as archivo:
         escritor = csv.writer(archivo)
-        escritor.writerow(COLUMNAS_CSV)
+        escritor.writerow((*COLUMNAS_CSV, *extras, *por_fila))
         for numero, muestras in enumerate(retardos_muestras, start=1):
             milisegundos = muestras * 1000.0 / config.frecuencia
             escritor.writerow(
@@ -74,6 +85,8 @@ def escribir_csv(
                     f"{milisegundos:.3f}",
                     _o_vacio(config.buffer_efectivo),
                     _o_vacio(config.latencia_reportada_ms, "{:.3f}"),
+                    *extras.values(),
+                    *(valores[numero - 1] for valores in por_fila.values()),
                 ]
             )
 
