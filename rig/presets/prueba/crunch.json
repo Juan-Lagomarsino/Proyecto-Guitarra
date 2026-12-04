@@ -3,12 +3,28 @@
   "nombre": "Crunch",
   "estilo": "rock",
   "bloques": [
-    { "tipo": "gate", "plugin": "zam-gate", "parametros": {} },
+    {
+      "tipo": "gate",
+      "plugin": "zam-gate",
+      "parametros": { "threshold_db": -45.0, "attack_ms": 1.0, "release_ms": 80.0, "max_gate_close_db": -50.0 }
+    },
     { "tipo": "amp", "plugin": "nam", "parametros": {} },
     { "tipo": "ir", "plugin": "nam", "parametros": {} },
-    { "tipo": "delay", "plugin": "zam-delay", "parametros": {} },
-    { "tipo": "reverb", "plugin": "dragonfly-hall", "parametros": {} },
-    { "tipo": "limitador", "plugin": "zam-maximx2", "parametros": {} }
+    {
+      "tipo": "delay",
+      "plugin": "zam-delay",
+      "parametros": { "time_ms": 380.0, "feedback": 0.3, "dry_wet": 0.25, "lpf_hz": 4500.0 }
+    },
+    {
+      "tipo": "reverb",
+      "plugin": "dragonfly-hall",
+      "parametros": { "dry_level": 100.0, "early_level": 10.0, "late_level": 12.0, "size_m": 22.0, "decay_s": 1.2, "predelay_ms": 10.0 }
+    },
+    {
+      "tipo": "limitador",
+      "plugin": "zam-maximx2",
+      "parametros": { "threshold_db": -1.0, "release_ms": 25.0 }
+    }
   ],
   "modelo_nam": "prueba.nam",
   "ir_caja": "prueba.wav",

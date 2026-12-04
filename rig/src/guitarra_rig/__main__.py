@@ -1,4 +1,4 @@
-"""CLI del Rig: `--diagnostico` o el subcomando `medir-latencia`."""
+"""CLI del Rig: `--diagnostico` o los subcomandos `medir-latencia`, `host-a` y `parametros`."""
 
 import argparse
 import sys
@@ -21,6 +21,14 @@ def main(argv: list[str] | None = None) -> int:
         from guitarra_rig.medicion.cli import main as medir_latencia
 
         return medir_latencia(argv[1:])
+    if argv[:1] == ["host-a"]:
+        from guitarra_rig.hosts.pedalboard_cli import main_host_a
+
+        return main_host_a(argv[1:])
+    if argv[:1] == ["parametros"]:
+        from guitarra_rig.hosts.pedalboard_cli import main_parametros
+
+        return main_parametros(argv[1:])
     args = construir_parser().parse_args(argv)
     if args.diagnostico:
         from guitarra_rig.diagnostico import diagnosticar
