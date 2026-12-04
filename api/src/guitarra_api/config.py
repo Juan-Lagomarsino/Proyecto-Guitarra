@@ -30,3 +30,7 @@ class Settings(BaseSettings):
     guitar_strum_catalog: Path = (
         ENV_FILE.parent / "worker" / "src" / "guitarra_worker" / "strum" / "catalog.json"
     )
+    # Carpeta donde la API guarda el audio que sube el worker; en Docker es el volumen `audio`.
+    guitar_audio_dir: Path = ENV_FILE.parent / "audio-data"
+    # Tamaño máximo de un audio subido, en MB.
+    guitar_audio_max_mb: int = Field(default=200, gt=0)

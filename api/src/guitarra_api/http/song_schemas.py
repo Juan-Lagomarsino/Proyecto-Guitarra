@@ -4,6 +4,8 @@ from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from guitarra_api.domain.audio import AudioKind
+
 Instrument = Literal["classical", "electric"]
 
 
@@ -91,6 +93,7 @@ class SongDetailOut(SongSummaryOut):
     has_cifra: bool
     cifra_url: str | None
     sections: list[SongSectionOut]
+    audio: list[AudioKind] = Field(description="Audio disponible para reproducir (hay archivo)")
 
 
 class SongChartOut(BaseModel):

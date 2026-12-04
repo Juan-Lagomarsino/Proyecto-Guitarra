@@ -135,7 +135,7 @@ Una sola base PostgreSQL con estas entidades; el agente define tipos y restricci
 | `Song` | id, título, artista, fuente (youtube/spotify), url, youtube_id, duración, bpm, tonalidad, estado_análisis | Una por canción, independiente del instrumento. |
 | `SongSection` | id, song_id, nombre, inicio_s, fin_s, orden | Intro, estrofa, estribillo… con tiempos. |
 | `SongChart` | id, song_id, instrumento, versión, origen (auto / cifraclub / usuario), acordes por sección, rasgueos, riffs, arpegios, confianza | Versionado: la última de origen `usuario` gana. |
-| `AudioAsset` | id, song_id, tipo (original, sin_guitarra, stems…), ruta, formato | Archivos en el volumen de la app (escritorio; Naxxon en Etapa 2). |
+| `AudioAsset` | id, song_id, tipo (`original`, `no_guitar`, `stem`), ruta, formato | Archivos en el volumen de la app (escritorio; Naxxon en Etapa 2). |
 | `AnalysisJob` | id, song_id, tipo, estado, intentos, error, creado, tomado_por | Cola que consume el worker. |
 | `EffectPreset` | id, nombre, estilo, cadena (JSON de plugins + parámetros), modelo_nam, ir_caja, tags | Biblioteca curada. |
 | `SongPreset` | song_id, preset_id, origen (auto / usuario), confianza | La elección del usuario pisa a la automática. |
@@ -182,7 +182,7 @@ REST en JSON bajo `/api/v1`, documentado con OpenAPI (lo genera FastAPI). El age
 | `GET /songs`, `GET /songs/{id}` | Biblioteca y detalle con estado del análisis. |
 | `GET /songs/{id}/chart?instrument=electric` | Acordes, rasgueos, riffs, secciones. |
 | `PUT /songs/{id}/chart` | Guarda una corrección del usuario (nueva versión, origen `usuario`). |
-| `GET /songs/{id}/audio/{tipo}` | Audio original o sin guitarra (streaming con range requests). |
+| `GET /songs/{id}/audio/{tipo}` | Audio `original` o `no_guitar` (mezcla sin guitarra); lo baja la UI con su token, con range requests (206/416). `PUT` del mismo path lo sube el worker con su token (ADR 0015). |
 | `GET /songs/{id}/preset`, `PUT /songs/{id}/preset` | Preset sugerido y elección manual. |
 | `GET /presets` | Biblioteca de efectos. |
 | `POST /recordings`, `GET /recordings` | Sube y lista grabaciones. |
