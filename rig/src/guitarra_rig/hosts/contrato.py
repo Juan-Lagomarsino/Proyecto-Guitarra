@@ -1,26 +1,27 @@
-"""Contrato común de los hosts de audio (pedalboard, Carla). Sin dependencias de audio."""
+"""Contrato común de los hosts de audio (pedalboard, Carla). Sin audio ni config."""
 
 from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
-from guitarra_rig.config import RigSettings
+from guitarra_rig.errores import (
+    DriverNoDisponible,
+    ErrorDeHost,
+    HostNoIniciado,
+    PluginNoEncontrado,
+    PresetInvalido,
+)
 from guitarra_rig.presets.esquema import Preset, TipoBloque
 
-
-class ErrorDeHost(Exception):
-    """Base de los errores del host."""
-
-
-class PresetInvalido(ErrorDeHost):
-    """El preset no se puede aplicar en este host."""
-
-
-class PluginNoEncontrado(ErrorDeHost):
-    """Falta un plugin VST3 que el preset necesita."""
-
-
-class DriverNoDisponible(ErrorDeHost):
-    """El driver ASIO configurado no está instalado o no abre."""
+__all__ = [
+    "ConfigAudio",
+    "DriverNoDisponible",
+    "ErrorDeHost",
+    "EstadoHost",
+    "HostNoIniciado",
+    "PluginNoEncontrado",
+    "PresetInvalido",
+    "RigHost",
+]
 
 
 @dataclass(frozen=True)
@@ -32,16 +33,18 @@ class ConfigAudio:
     canal_microfono: int  # base 0
     canales_salida: tuple[int, ...]  # base 0
 
-
-def config_audio_desde_settings(settings: RigSettings) -> ConfigAudio:
-    return ConfigAudio(
-        driver=settings.asio_driver,
-        frecuencia=settings.sample_rate,
-        buffer=settings.buffer_size,
-        canal_guitarra=settings.guitar_channel,
-        canal_microfono=settings.mic_channel,
-        canales_salida=(0, 1),
-    )
+    def __post_init__(self) -> None:
+        if self.frecuencia <= 0:
+            raise ValueError("La frecuencia de muestreo tiene que ser mayor que 0.")
+        if self.buffer <= 0:
+            raise ValueError("El buffer tiene que ser mayor que 0 muestras.")
+        if not self.canales_salida:
+            raise ValueError("Hace falta al menos un canal de salida.")
+        canales = (self.canal_guitarra, self.canal_microfono, *self.canales_salida)
+        if any(c < 0 for c in canales):
+            raise ValueError("Los canales no pueden ser negativos (se cuentan desde 0).")
+        if self.canal_guitarra == self.canal_microfono:
+            raise ValueError("Los canales de guitarra y de micrófono tienen que ser distintos.")
 
 
 @dataclass(frozen=True)
@@ -57,14 +60,32 @@ class EstadoHost:
 
 @runtime_checkable
 class RigHost(Protocol):
-    def iniciar(self, config: ConfigAudio) -> None: ...
+    """Host de audio en vivo. Todo cambio de preset o de bypass tiene que tardar menos de 1 s."""
 
-    def detener(self) -> None: ...
+    def iniciar(self, config: ConfigAudio) -> None:
+        """Abre el stream ASIO. Lanza DriverNoDisponible si el driver no abre y
+        ErrorDeHost("ya está iniciado") si ya estaba corriendo."""
+        ...
 
-    def cargar_preset(self, preset: Preset) -> None: ...
+    def detener(self) -> None:
+        """Cierra el stream. Idempotente: sin iniciar no hace nada."""
+        ...
 
-    def bypass_total(self, activo: bool) -> None: ...
+    def cargar_preset(self, preset: Preset) -> None:
+        """Aplica el preset en caliente, sin cortar el stream. Exige iniciar (HostNoIniciado).
+        Lanza PluginNoEncontrado o PresetInvalido; si falla queda el preset anterior.
+        Los bloques con activo=False arrancan en bypass; se reinicia el bypass a lo que dice
+        el preset y bypass_total queda en False."""
+        ...
 
-    def bypass_bloque(self, tipo: TipoBloque, activo: bool) -> None: ...
+    def bypass_total(self, en_bypass: bool) -> None:
+        """True deja pasar la guitarra sin cadena, salvo el limitador, que siempre queda activo
+        (seguridad de los auriculares)."""
+        ...
+
+    def bypass_bloque(self, tipo: TipoBloque, en_bypass: bool) -> None:
+        """True saltea el bloque. Lanza PresetInvalido si el preset activo no tiene ese tipo,
+        si no hay preset cargado o si el tipo es el limitador (nunca se bypasea)."""
+        ...
 
     def estado(self) -> EstadoHost: ...

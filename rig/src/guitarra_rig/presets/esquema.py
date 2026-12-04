@@ -45,9 +45,10 @@ class Bloque(BaseModel):
 class Preset(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    # Slug: minúsculas y dígitos separados por guiones simples (p. ej. "clean-chorus").
     id: Annotated[str, Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")]
     nombre: str = Field(min_length=1)
-    estilo: str
+    estilo: str = Field(min_length=1)
     bloques: list[Bloque]
     modelo_nam: str | None = None  # relativo a la carpeta de modelos
     ir_caja: str | None = None  # relativo a la carpeta de IR
@@ -59,6 +60,7 @@ class Preset(BaseModel):
         self._validar_sin_repetidos(tipos)
         self._validar_orden(tipos)
         self._validar_limitador(tipos)
+        self._validar_limitador_activo()
         self._validar_amp(tipos)
         return self
 
@@ -73,12 +75,19 @@ class Preset(BaseModel):
         posiciones = [ORDEN_DE_BLOQUES.index(t) for t in tipos]
         if posiciones != sorted(posiciones):
             orden = ", ".join(t.value for t in ORDEN_DE_BLOQUES)
-            raise ValueError(f"Los bloques no respetan el orden fijo de la cadena: {orden}.")
+            raise ValueError(
+                f"Los bloques no respetan el orden fijo de la cadena: {orden} (limitador al final)."
+            )
 
     @staticmethod
     def _validar_limitador(tipos: list[TipoBloque]) -> None:
-        if not tipos or tipos[-1] is not TipoBloque.LIMITADOR:
-            raise ValueError("El limitador es obligatorio y tiene que ser el último bloque.")
+        # Con el orden ya validado, si existe el limitador es el último.
+        if TipoBloque.LIMITADOR not in tipos:
+            raise ValueError("El limitador es obligatorio: protege los auriculares.")
+
+    def _validar_limitador_activo(self) -> None:
+        if any(b.tipo is TipoBloque.LIMITADOR and not b.activo for b in self.bloques):
+            raise ValueError("El limitador no se puede desactivar: protege los auriculares.")
 
     def _validar_amp(self, tipos: list[TipoBloque]) -> None:
         amps = [b for b in self.bloques if b.tipo is TipoBloque.AMP]

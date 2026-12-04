@@ -5,11 +5,12 @@ from guitarra_rig.hosts.contrato import (
     DriverNoDisponible,
     ErrorDeHost,
     EstadoHost,
+    HostNoIniciado,
     PluginNoEncontrado,
     PresetInvalido,
     RigHost,
-    config_audio_desde_settings,
 )
+from guitarra_rig.hosts.desde_settings import config_audio_desde_settings
 from guitarra_rig.hosts.falso import HostFalso
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "ErrorDeHost",
     "EstadoHost",
     "HostFalso",
+    "HostNoIniciado",
     "PluginNoEncontrado",
     "PresetInvalido",
     "RigHost",

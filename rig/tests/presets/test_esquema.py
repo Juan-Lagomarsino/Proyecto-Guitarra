@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from guitarra_rig.errores import ErrorDePreset
 from guitarra_rig.presets.cargar import (
-    ErrorDePreset,
     cargar_preset,
     listar_presets,
     resolver_ir,
@@ -135,8 +135,8 @@ def test_resolver_modelo_e_ir(tmp_path):
     p = Preset.model_validate(
         _preset([_b("amp", "nam"), _b("limitador")], modelo_nam="a.nam", ir_caja="c.wav")
     )
-    assert resolver_modelo(p, tmp_path / "m") == tmp_path / "m" / "a.nam"
-    assert resolver_ir(p, tmp_path / "i") == tmp_path / "i" / "c.wav"
+    assert resolver_modelo(p, tmp_path / "m") == (tmp_path / "m" / "a.nam").resolve()
+    assert resolver_ir(p, tmp_path / "i") == (tmp_path / "i" / "c.wav").resolve()
 
 
 def test_resolver_devuelve_none_sin_modelo_ni_ir(tmp_path):
@@ -151,3 +151,38 @@ def test_resolver_rechaza_rutas_que_se_escapan_de_la_carpeta(tmp_path):
     )
     with pytest.raises(ErrorDePreset, match="carpeta"):
         resolver_modelo(p, tmp_path)
+
+
+def test_estilo_no_puede_ser_vacio():
+    with pytest.raises(ValidationError):
+        Preset.model_validate({**_preset([_b("limitador")]), "estilo": ""})
+
+
+def test_limitador_no_puede_estar_inactivo():
+    with pytest.raises(ValidationError, match="limitador"):
+        Preset.model_validate(_preset([{"tipo": "limitador", "plugin": "x", "activo": False}]))
+
+
+def test_resolver_devuelve_la_ruta_resuelta(tmp_path):
+    p = Preset.model_validate(
+        _preset([_b("amp", "nam"), _b("limitador")], modelo_nam="sub/../a.nam", ir_caja="c.wav")
+    )
+    assert resolver_modelo(p, tmp_path) == (tmp_path / "a.nam").resolve()
+
+
+@pytest.mark.parametrize("ruta", ["C:/x.nam", "C:x.nam", "//srv/x.nam", "/x.nam"])
+def test_resolver_rechaza_rutas_absolutas(tmp_path, ruta):
+    p = Preset.model_validate(
+        _preset([_b("amp", "nam"), _b("limitador")], modelo_nam=ruta, ir_caja="c.wav")
+    )
+    with pytest.raises(ErrorDePreset):
+        resolver_modelo(p, tmp_path)
+
+
+def test_listar_carpeta_inexistente(tmp_path):
+    with pytest.raises(ErrorDePreset, match="carpeta"):
+        listar_presets(tmp_path / "nada")
+
+
+def test_listar_carpeta_vacia(tmp_path):
+    assert listar_presets(tmp_path) == []

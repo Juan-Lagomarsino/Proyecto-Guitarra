@@ -1,9 +1,10 @@
 """Configuración del Rig por variables de entorno GUITAR_RIG_*."""
 
 from pathlib import Path
+from typing import Annotated
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 def _directorio_base_por_defecto() -> Path:
@@ -23,6 +24,15 @@ class RigSettings(BaseSettings):
     # Canales de entrada ASIO (base 0). UM2: entrada 1 = micrófono XLR, entrada 2 = instrumento.
     mic_channel: int = 0
     guitar_channel: int = 1
+    # Canales de salida ASIO (base 0), separados por comas en GUITAR_RIG_OUTPUT_CHANNELS="0,1".
+    output_channels: Annotated[tuple[int, ...], NoDecode] = (0, 1)
+
+    @field_validator("output_channels", mode="before")
+    @classmethod
+    def _canales_desde_texto(cls, valor: object) -> object:
+        if isinstance(valor, str):
+            return tuple(int(parte) for parte in valor.split(",") if parte.strip())
+        return valor
 
     @property
     def vst3_dir(self) -> Path:

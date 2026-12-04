@@ -59,3 +59,12 @@ def test_audio_por_entorno(monkeypatch):
         0,
         64,
     )
+
+
+def test_canales_de_salida_por_defecto():
+    assert RigSettings(_env_file=None).output_channels == (0, 1)
+
+
+def test_canales_de_salida_por_entorno(monkeypatch):
+    monkeypatch.setenv("GUITAR_RIG_OUTPUT_CHANNELS", "2, 3")
+    assert RigSettings(_env_file=None).output_channels == (2, 3)
