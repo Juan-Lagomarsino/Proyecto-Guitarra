@@ -1,0 +1,38 @@
+[project]
+name = "guitarra-rig"
+version = "0.1.0"
+description = "Agente Rig de la App de Práctica de Guitarra: audio en vivo por ASIO y cadena VST3"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "pedalboard>=0.9",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "sounddevice>=0.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+# Carla (host candidato B) no es un paquete de pip: install.ps1 baja el zip oficial y lo descomprime.
+
+[project.scripts]
+guitarra-rig = "guitarra_rig.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
