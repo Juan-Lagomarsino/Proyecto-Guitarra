@@ -162,7 +162,8 @@ def test_404_si_la_fila_existe_pero_falta_el_archivo(client, song_id, settings):
 def test_kind_desconocido_se_rechaza(client, song_id):
     assert put(client, song_id, "stem").status_code == 422
     assert get(client, song_id, "stem").status_code == 422
-    assert put(client, song_id, "..%2Fx").status_code in (404, 422)
+    # La ruta normalizada cae en otra ruta (404, o 405 si hay SPA compilada): nunca se acepta.
+    assert put(client, song_id, "..%2Fx").status_code in (404, 405, 422)
 
 
 def test_el_nombre_del_archivo_no_depende_del_cliente(client, song_id, settings):
