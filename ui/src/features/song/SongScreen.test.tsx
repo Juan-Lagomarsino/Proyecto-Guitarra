@@ -155,6 +155,24 @@ describe('SongScreen', () => {
     expect(screen.getByText('Capo en 2')).toBeInTheDocument()
   })
 
+  it('muestra el panel de acompañamiento según el audio y la separación de la API', async () => {
+    mockApi(
+      { classical },
+      { ...song, audio: ['original'], separation: 'running' },
+    )
+    renderScreen()
+    const panel = await screen.findByRole('region', {
+      name: 'Acompañamiento',
+    })
+    expect(within(panel).getByRole('radio', { name: /Original/ })).toBeEnabled()
+    const noGuitar = within(panel).getByRole('radio', { name: /Sin guitarra/ })
+    expect(noGuitar).toBeDisabled()
+    expect(noGuitar).toHaveAccessibleDescription('separando…')
+    expect(
+      screen.getByRole('button', { name: /loopear esta sección/i }),
+    ).toBeInTheDocument()
+  })
+
   it('arranca en clásica y pide el chart de ese instrumento', async () => {
     const calls = mockApi({ classical })
     renderScreen()

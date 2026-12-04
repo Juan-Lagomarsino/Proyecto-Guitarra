@@ -12,6 +12,8 @@ import {
 import type { SongChartContent } from '../../songs/types'
 import { AsyncView } from '../study/AsyncView'
 import { useAsyncData } from '../study/useAsyncData'
+import { AccompanimentPanel } from './accompaniment/AccompanimentPanel'
+import { useAccompaniment } from './accompaniment/useAccompaniment'
 import { CifraPanel } from './CifraPanel'
 import { PracticeSection } from './PracticeSection'
 import { SectionDetail } from './SectionDetail'
@@ -178,6 +180,12 @@ function Chart({
   const sections = timelineSections(content)
   const [selectedId, setSelectedId] = useState(sections[0]?.id ?? '')
   const selected = sections.find((s) => s.id === selectedId) ?? sections[0]
+  const accompaniment = useAccompaniment({
+    songId: song.id,
+    chart: content,
+    audio: song.audio,
+    separation: song.separation,
+  })
   if (!selected)
     return <p className="page-note">Esta canción todavía no tiene secciones.</p>
   const stored = song.sections.find((s) => s.slug === selected.id && !s.stale)
@@ -187,7 +195,9 @@ function Chart({
         sections={sections}
         selectedId={selected.id}
         onSelect={setSelectedId}
+        playback={accompaniment}
       />
+      <AccompanimentPanel controller={accompaniment} />
       <Legend />
       <SectionEditing
         songId={song.id}

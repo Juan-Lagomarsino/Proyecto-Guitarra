@@ -71,7 +71,28 @@
   overflow-x: auto;
 }
 
+/* Cursor de posición y loop de sección sobre la línea de tiempo. */
+.song-timeline__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.song-timeline__loop {
+  margin: 0 0 12px;
+}
+
+.song-timeline__loop:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .song-timeline__item {
+  position: relative;
   flex-basis: 0;
   /* Los nombres no se cortan a mitad de palabra; si no entran, la línea de tiempo scrollea. */
   min-width: max-content;

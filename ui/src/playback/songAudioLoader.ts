@@ -1,6 +1,8 @@
 import { BASE_URL, bearerHeaders } from '../api/client'
 
-export type SongAudioKind = 'original' | 'no_guitar'
+import type { SongAudioKind } from '../api/songs'
+
+export type { SongAudioKind }
 
 export type DecodeAudio = (bytes: ArrayBuffer) => Promise<AudioBuffer>
 

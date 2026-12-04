@@ -11,7 +11,7 @@ const FRAME_FALLBACK_MS = 25
  * Ojo: `currentTime` no compensa `outputLatency`; el resaltado puede
  * adelantarse unos ms al sonido.
  */
-class AudioContextClock implements Clock {
+export class AudioContextClock implements Clock {
   constructor(private readonly ctx: AudioContext) {}
 
   now(): number {
@@ -42,7 +42,7 @@ class AudioContextClock implements Clock {
   }
 }
 
-class OscillatorClickSink implements ClickSink {
+export class OscillatorClickSink implements ClickSink {
   private readonly pending = new Set<{ osc: OscillatorNode; start: number }>()
 
   constructor(private readonly ctx: AudioContext) {}
