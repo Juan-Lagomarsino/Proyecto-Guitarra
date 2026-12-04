@@ -1,0 +1,99 @@
+{
+  "piezas": [
+    {
+      "id": "nam",
+      "nombre": "Neural Amp Modeler (plugin VST3 oficial)",
+      "version": "0.7.13",
+      "url": "https://github.com/sdatkinson/NeuralAmpModelerPlugin/releases/download/v0.7.13/NeuralAmpModeler-v0.7.13-win.zip",
+      "sha256": "8da37afde1f0797c773d6b8709da89bdda40c0e45f67cf3e4d87291e9b5e9da5",
+      "licencia": "MIT",
+      "tipo": "instalador",
+      "archivo": "NeuralAmpModeler-v0.7.13-win.zip",
+      "ejecutable": "NeuralAmpModeler Installer.exe",
+      "comprobacion": {
+        "tipo": "ruta",
+        "valor": "%ProgramFiles%/Common Files/VST3/NeuralAmpModeler.vst3"
+      },
+      "aviso": "Se abre el asistente de NAM (pide permisos de administrador). Dejá marcado solo VST3 y dale a Siguiente hasta el final.",
+      "notas": "Trae el cargador de IR y el noise gate integrados. Las versiones 0.7.14 y 0.7.15 no tienen binarios publicados."
+    },
+    {
+      "id": "zam",
+      "nombre": "ZamGate, ZamDelay y ZaMaximX2 (Zam-plugins)",
+      "version": "4.5",
+      "url": "https://github.com/zamaudio/zam-plugins/releases/download/4.5/zam-plugins-4.5-win64.zip",
+      "sha256": "745990b0acdda1cc319cd55aafdf61b6f258015810f310abd31d8bbe849e4da8",
+      "licencia": "GPL-2.0-or-later",
+      "tipo": "zip",
+      "archivo": "zam-plugins-4.5-win64.zip",
+      "extraer": [
+        { "origen": "zam-plugins-4.5/ZamGate.vst3", "destino": "vst3" },
+        { "origen": "zam-plugins-4.5/ZamDelay.vst3", "destino": "vst3" },
+        { "origen": "zam-plugins-4.5/ZaMaximX2.vst3", "destino": "vst3" }
+      ],
+      "notas": "Gate, delay y limitador (ZaMaximX2). VST3 de 64 bits sueltos: no necesitan instalador."
+    },
+    {
+      "id": "dragonfly",
+      "nombre": "Dragonfly Reverb (Hall y Room)",
+      "version": "3.2.10",
+      "url": "https://github.com/michaelwillis/dragonfly-reverb/releases/download/3.2.10/dragonfly-reverb-3.2.10-win64.zip",
+      "sha256": "ca5f35f9dcd9a33f06490d3c92f04061a1a798cb81257d5ca5851bdda0824c66",
+      "licencia": "GPL-3.0-or-later",
+      "tipo": "zip",
+      "archivo": "dragonfly-reverb-3.2.10-win64.zip",
+      "extraer": [
+        { "origen": "dragonfly-reverb-3.2.10/DragonflyHallReverb.vst3", "destino": "vst3" },
+        { "origen": "dragonfly-reverb-3.2.10/DragonflyRoomReverb.vst3", "destino": "vst3" }
+      ],
+      "notas": "Reverb. VST3 de 64 bits sueltos."
+    },
+    {
+      "id": "tal-chorus",
+      "nombre": "TAL-Chorus-LX",
+      "version": "build de julio de 2023 (la URL no lleva número)",
+      "url": "https://tal-software.com/downloads/plugins/install_TAL-Chorus-LX.zip",
+      "sha256": "5ab8f7f1c7a61e312a778b0478f0ab0dcede1ebd49aa67bde184307ae7afdbaa",
+      "licencia": "Freeware de TAL Software (gratis, código cerrado, sin registro)",
+      "tipo": "zip",
+      "archivo": "install_TAL-Chorus-LX.zip",
+      "extraer": [{ "origen": "TAL-Chorus-LX.vst3", "destino": "vst3" }],
+      "notas": "Chorus. No usar install_TAL-Chorus-LX_1.3.1.zip: es de 2017 y no trae VST3. Se usa el bundle VST3 suelto del zip, no el .msi. La URL no lleva la versión: si TAL publica otra, el hash deja de coincidir y la instalación avisa."
+    },
+    {
+      "id": "flexasio",
+      "nombre": "FlexASIO (driver ASIO sobre WASAPI)",
+      "version": "1.10b",
+      "url": "https://github.com/dechamps/FlexASIO/releases/download/flexasio-1.10b/FlexASIO-1.10b.exe",
+      "sha256": "fe496bcc08d6c421c6244c8a60ac7b538560bda138000fd1a54ab8ebce031209",
+      "licencia": "MIT",
+      "tipo": "instalador",
+      "archivo": "FlexASIO-1.10b.exe",
+      "comprobacion": { "tipo": "registro_asio", "valor": "FlexASIO" },
+      "aviso": "Se abre el instalador de FlexASIO (pide permisos de administrador). Aceptá las opciones por defecto."
+    },
+    {
+      "id": "asio4all",
+      "nombre": "ASIO4ALL v2 (driver ASIO)",
+      "version": "2.16",
+      "url": "https://www.asio4all.org/",
+      "licencia": "Freeware (gratis para uso personal, código cerrado)",
+      "tipo": "manual",
+      "comprobacion": { "tipo": "registro_asio", "valor": "ASIO4ALL v2" },
+      "aviso": "Bajá ASIO4ALL de https://www.asio4all.org/ (botón de descarga, versión en inglés) y corré el instalador. Pide permisos de administrador.",
+      "notas": "Sin hash fijo: el sitio oficial devolvía error 500 al momento de armar este catálogo (2026-12-04), así que no se pudo bajar ni verificar. Se agrega el hash cuando se pueda."
+    },
+    {
+      "id": "carla",
+      "nombre": "Carla (host candidato B)",
+      "version": "2.5.10",
+      "url": "https://github.com/falkTX/Carla/releases/download/v2.5.10/Carla-2.5.10-win64.zip",
+      "sha256": "56264cd860b3e6e7b29221fb1e46d7d8a288fb001500f830bcd739ec7b115650",
+      "licencia": "GPL-2.0-or-later",
+      "tipo": "zip",
+      "archivo": "Carla-2.5.10-win64.zip",
+      "extraer": [{ "origen": "Carla-2.5.10-win64", "destino": "carla" }],
+      "notas": "Build portable de 64 bits: se descomprime en la carpeta de datos del Rig, sin instalador."
+    }
+  ]
+}

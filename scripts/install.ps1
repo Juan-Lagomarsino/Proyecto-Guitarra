@@ -1,8 +1,17 @@
-﻿# Prepara el worker de análisis (y, más adelante, el Rig) en Windows. Idempotente.
+﻿# Prepara el worker de análisis y el Rig en Windows. Idempotente.
+#   -Componente Worker|Rig|Todo   qué preparar (por defecto, todo).
+#   -NoLanzarInstaladores         el Rig baja y verifica los instaladores con permisos de
+#                                 administrador (NAM, FlexASIO) pero no los abre: los deja avisados.
+param(
+    [ValidateSet('Todo', 'Worker', 'Rig')][string]$Componente = 'Todo',
+    [switch]$NoLanzarInstaladores
+)
 # 'Continue' a propósito (ver el comentario en e2e.ps1): los fallos se detectan por $LASTEXITCODE.
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 $workerDir = Join-Path $root 'worker'
+$rigDir = Join-Path $root 'rig'
+$rigPython = Join-Path $rigDir '.venv\Scripts\python.exe'
 $venvPython = Join-Path $workerDir '.venv\Scripts\python.exe'
 $envFile = Join-Path $root '.env'
 $cacheDir = if ($env:GUITAR_CACHE_DIR) { $env:GUITAR_CACHE_DIR } else { Join-Path $HOME 'GuitarApp\cache' }
@@ -125,15 +134,71 @@ function Test-WorkerToken {
     }
 }
 
+function Install-RigVenv {
+    # Venv propio del Rig (sin torch ni Demucs). Si el paquete ya está instalado, no toca pip.
+    if (-not (Test-Path $rigPython)) {
+        Write-Host 'Creando rig\.venv con Python 3.12 ...'
+        & py -3.12 -m venv (Join-Path $rigDir '.venv')
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el venv del Rig (¿está instalado Python 3.12 y el lanzador py?)' }
+    }
+    & $rigPython -m pip show guitarra-rig *> $null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host 'rig\.venv ya tiene guitarra-rig instalado.'
+        return
+    }
+    Write-Host 'Instalando rig[dev] en modo editable ...'
+    & $rigPython -m pip install --quiet --disable-pip-version-check -e "$rigDir[dev]"
+    if ($LASTEXITCODE -ne 0) { throw 'pip install del Rig falló' }
+}
+
+function Invoke-RigPiezas {
+    # Baja (con SHA-256 verificado), descomprime los VST3 y Carla, y deja listos los instaladores.
+    # La lógica vive en guitarra_rig.instalacion (testeada); acá solo se lanzan los asistentes.
+    $env:PYTHONUTF8 = '1'
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $lineas = & $rigPython -m guitarra_rig.instalacion aplicar 2>&1
+    $codigo = $LASTEXITCODE
+    $pendientes = @()
+    foreach ($linea in $lineas) {
+        if ("$linea" -like 'PENDIENTE_INSTALADOR|*') { $pendientes += "$linea" } else { Write-Host "$linea" }
+    }
+    if ($codigo -ne 0) { throw 'La instalación de las piezas del Rig falló (ver arriba)' }
+    $sinInstalar = @()
+    foreach ($pendiente in $pendientes) {
+        $partes = $pendiente.Split('|', 4)
+        $id = $partes[1]; $exe = $partes[2]; $aviso = $partes[3]
+        if ($NoLanzarInstaladores) {
+            Write-Host "[pendiente, lo corre Juan Pedro] ${id}: $exe"
+            Write-Host "    $aviso"
+            continue
+        }
+        Write-Host "Abriendo el instalador de ${id}: $aviso"
+        Start-Process -FilePath $exe -Wait
+        # El asistente puede cancelarse: se vuelve a comprobar con la lógica de Python.
+        & $rigPython -m guitarra_rig.instalacion comprobar $id
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "${id}: no quedó instalado (¿se canceló el asistente?)"
+            $sinInstalar += $id
+        }
+    }
+    if ($sinInstalar.Count -gt 0) { throw "Quedaron sin instalar: $($sinInstalar -join ', ')" }
+}
+
 try {
-    Install-WorkerVenv
-    Install-Btc
-    Install-Ffmpeg
-    Update-YtDlp
-    New-WorkerFolders
-    Install-BeatThisWeights
-    Install-DemucsWeights
-    Test-WorkerToken
+    if ($Componente -in 'Todo', 'Worker') {
+        Install-WorkerVenv
+        Install-Btc
+        Install-Ffmpeg
+        Update-YtDlp
+        New-WorkerFolders
+        Install-BeatThisWeights
+        Install-DemucsWeights
+        Test-WorkerToken
+    }
+    if ($Componente -in 'Todo', 'Rig') {
+        Install-RigVenv
+        Invoke-RigPiezas
+    }
     Write-Host 'Listo.'
     exit 0
 } catch {
