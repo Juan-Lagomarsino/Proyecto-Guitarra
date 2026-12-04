@@ -7,6 +7,7 @@ from pathlib import Path
 
 from guitarra_rig.config import RigSettings
 from guitarra_rig.errores import ErrorDeRig
+from guitarra_rig.hosts import carla_medicion
 from guitarra_rig.hosts.contrato import RigHost
 from guitarra_rig.hosts.desde_settings import config_audio_desde_settings
 from guitarra_rig.presets.cargar import cargar_preset
@@ -32,7 +33,43 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="host-b", description=__doc__)
     parser.add_argument("--preset", type=Path, required=True, help="ruta del preset (JSON)")
     parser.add_argument("--segundos", type=_segundos, default=SEGUNDOS_POR_DEFECTO)
+    grupo = parser.add_argument_group(
+        "latencia (derivada, no medida)",
+        "valor DERIVADO, no medido, y es una COTA INFERIOR: driver solo medido a este buffer "
+        "+ latencia de los plugins; no incluye buffers ni retardos propios de Carla y no se "
+        "puede comparar con un valor medido como si fuera igual. No lanza Carla.",
+    )
+    grupo.add_argument("--medir-latencia", action="store_true")
+    grupo.add_argument("--repeticiones", type=int, default=20)
+    grupo.add_argument("--canal-loopback-salida", type=int, default=0)
+    grupo.add_argument("--driver", default=None)
+    grupo.add_argument("--buffer", type=int, default=None)
+    grupo.add_argument("--salida-csv", type=Path, default=None)
     return parser
+
+
+def _medir_latencia_derivada(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    settings: RigSettings,
+    imprimir: Callable[[str], None],
+) -> int:
+    try:
+        opciones = carla_medicion.OpcionesDerivada(
+            preset=args.preset,
+            repeticiones=args.repeticiones,
+            canal_loopback_salida=args.canal_loopback_salida,
+            driver=args.driver,
+            buffer=args.buffer,
+            salida_csv=args.salida_csv,
+        )
+    except ValueError as error:
+        parser.error(str(error))
+    try:
+        return carla_medicion.correr_medicion_derivada(opciones, settings, imprimir=imprimir)
+    except ErrorDeRig as exc:
+        imprimir(f"Error: {exc}")
+        return 1
 
 
 def main(
@@ -43,8 +80,11 @@ def main(
     imprimir: Callable[[str], None] = print,
     settings: RigSettings | None = None,
 ) -> int:
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
     settings = settings or RigSettings()
+    if args.medir_latencia:
+        return _medir_latencia_derivada(parser, args, settings, imprimir)
     host = crear_host(settings)
     try:
         preset = cargar_preset(args.preset)

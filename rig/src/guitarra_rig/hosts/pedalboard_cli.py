@@ -10,6 +10,7 @@ from typing import Any
 
 from guitarra_rig.config import RigSettings
 from guitarra_rig.errores import ErrorDeRig
+from guitarra_rig.hosts import pedalboard_medicion
 from guitarra_rig.hosts.desde_settings import config_audio_desde_settings
 from guitarra_rig.hosts.pedalboard_host import PedalboardHost, cargar_plugin_pedalboard
 from guitarra_rig.hosts.pedalboard_plugins import carpetas_de_busqueda, resolver_plugin
@@ -18,6 +19,7 @@ from guitarra_rig.presets.cargar import cargar_preset
 
 def _configurar_salida() -> None:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")  # type: ignore[union-attr]
 
 
 def main_host_a(
@@ -31,14 +33,44 @@ def main_host_a(
     parser.add_argument("--segundos", type=float, default=None, help="sin esto, hasta Ctrl+C")
     parser.add_argument("--driver", default=None)
     parser.add_argument("--buffer", type=int, default=None)
+    _agregar_argumentos_de_medicion(parser)
     args = parser.parse_args(argv)
     _configurar_salida()
     settings = settings or RigSettings()
     try:
+        if args.medir_latencia:
+            return _medir(parser, args, settings)
         return _correr(args, settings, fabrica_host(settings), dormir)
     except ErrorDeRig as error:
         print(f"Error: {error}")
         return 1
+
+
+def _agregar_argumentos_de_medicion(parser: argparse.ArgumentParser) -> None:
+    grupo = parser.add_argument_group(
+        "medición de latencia", "guitarra -> cadena -> salida, medida desde adentro del host"
+    )
+    grupo.add_argument("--medir-latencia", action="store_true")
+    grupo.add_argument("--repeticiones", type=int, default=20)
+    grupo.add_argument("--canal-loopback-salida", type=int, default=0)
+    grupo.add_argument("--canal-proceso-salida", type=int, default=1)
+    grupo.add_argument("--salida-csv", type=Path, default=None)
+
+
+def _medir(parser: argparse.ArgumentParser, args: argparse.Namespace, settings: RigSettings) -> int:
+    try:
+        opciones = pedalboard_medicion.OpcionesMedicion(
+            preset=args.preset,
+            repeticiones=args.repeticiones,
+            canal_loopback_salida=args.canal_loopback_salida,
+            canal_proceso_salida=args.canal_proceso_salida,
+            driver=args.driver,
+            buffer=args.buffer,
+            salida_csv=args.salida_csv,
+        )
+    except ValueError as error:
+        parser.error(str(error))
+    return pedalboard_medicion.correr_medicion(opciones, settings)
 
 
 def _correr(args: argparse.Namespace, settings: RigSettings, host: Any, dormir: Any) -> int:
