@@ -11,8 +11,9 @@ const BEAT_MODES: { value: BeatMode; label: string }[] = [
   { value: 'click', label: 'Clic' },
   { value: 'drums', label: 'Batería' },
 ]
-/** Elementos donde la barra espaciadora ya hace algo propio. */
-const OWN_SPACE = 'button, input[type="radio"], input[type="checkbox"], a'
+/** Elementos donde la barra espaciadora ya hace algo propio (o no debe pausar). */
+const OWN_SPACE =
+  'button, input[type="radio"], input[type="checkbox"], input[type="range"], a'
 
 interface PanelProps {
   controller: AccompanimentController

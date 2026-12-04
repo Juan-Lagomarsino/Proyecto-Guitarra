@@ -1,0 +1,35 @@
+/* Mástil y tab que siguen al audio. Solo tokens. */
+.follow {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.follow__board,
+.follow__tab {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.follow__chord {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0 0 6px;
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.follow__capo,
+.follow__page {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}

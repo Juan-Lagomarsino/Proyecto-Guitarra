@@ -12,7 +12,9 @@ export function createFakeRuntime() {
   const beat = { events: [] as BeatClickEvent[], cancels: 0 }
   const backing = { events: [] as BackingEvent[], disposed: 0 }
   const loads: SongAudioKind[] = []
-  const fail = { audio: null as Error | null }
+  const fail = { audio: null as Error | null, runtime: null as Error | null }
+  /** Latencia de salida (s) que informa el runtime. */
+  const latency = { s: 0 }
   /** Si se asigna una promesa, la descarga espera a que resuelva. */
   const hold = { audio: null as Promise<void> | null }
   const created = { runtimes: 0, closed: 0 }
@@ -38,9 +40,11 @@ export function createFakeRuntime() {
       cancel: () => undefined,
       dispose: () => void backing.disposed++,
     }),
+    outputLatency: () => latency.s,
     close: () => void created.closed++,
   }
   const createRuntime = () => {
+    if (fail.runtime) throw fail.runtime
     created.runtimes++
     return runtime
   }
@@ -51,6 +55,7 @@ export function createFakeRuntime() {
     backing,
     loads,
     fail,
+    latency,
     hold,
     created,
     createRuntime,

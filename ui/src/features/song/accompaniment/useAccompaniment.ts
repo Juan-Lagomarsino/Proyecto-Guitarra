@@ -61,9 +61,9 @@ export function useAccompanimentState(
   return useSyncExternalStore(controller.subscribe, controller.state)
 }
 
-/** Posición en segundos, actualizada cuadro a cuadro mientras suena. */
+/** Posición que se oye (segundos), actualizada cuadro a cuadro mientras suena. */
 export function usePosition(controller: AccompanimentController): number {
-  const [position, setPosition] = useState(() => controller.position())
+  const [position, setPosition] = useState(() => controller.heardPosition())
   useEffect(() => {
     return controller.subscribePosition(setPosition)
   }, [controller])
@@ -87,11 +87,33 @@ export function useSectionCursor(
     [start_s, end_s],
   )
   const [fraction, setFraction] = useState(() =>
-    fractionAt(controller.position()),
+    fractionAt(controller.heardPosition()),
   )
   useEffect(() => {
     const update = (position: number) => setFraction(fractionAt(position))
     return controller.subscribePosition(update)
   }, [controller, fractionAt])
   return fraction
+}
+
+/**
+ * Valor derivado de la posición que se oye (sección, acorde, golpe de la tab...).
+ * Corre cuadro a cuadro pero solo vuelve a renderizar cuando el valor cambia
+ * según `equals`, así no se repinta toda la vista por cuadro.
+ */
+export function useHeard<T>(
+  controller: AccompanimentController,
+  select: (position: number) => T,
+  equals: (a: T, b: T) => boolean = Object.is,
+): T {
+  const [value, setValue] = useState(() => select(controller.heardPosition()))
+  useEffect(() => {
+    const update = (position: number) => {
+      const next = select(position)
+      setValue((previous) => (equals(previous, next) ? previous : next))
+    }
+    update(controller.heardPosition())
+    return controller.subscribePosition(update)
+  }, [controller, select, equals])
+  return value
 }

@@ -82,6 +82,24 @@
   pointer-events: none;
 }
 
+.song-timeline__live {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.song-timeline__chord {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  pointer-events: none;
+}
+
 .song-timeline__loop {
   margin: 0 0 12px;
 }

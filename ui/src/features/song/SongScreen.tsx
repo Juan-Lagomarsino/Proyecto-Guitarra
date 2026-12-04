@@ -20,6 +20,7 @@ import { SectionDetail } from './SectionDetail'
 import { SectionEditing } from './SectionEditing'
 import { SectionTimeline } from './SectionTimeline'
 import { SongExercises } from './SongExercises'
+import { FollowPanel } from './FollowPanel'
 import {
   capoLabel,
   keyLabel,
@@ -198,6 +199,11 @@ function Chart({
         playback={accompaniment}
       />
       <AccompanimentPanel controller={accompaniment} />
+      <FollowPanel
+        controller={accompaniment}
+        chart={content}
+        selected={selected}
+      />
       <Legend />
       <SectionEditing
         songId={song.id}

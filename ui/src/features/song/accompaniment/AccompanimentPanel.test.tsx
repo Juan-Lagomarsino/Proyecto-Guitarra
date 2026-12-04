@@ -168,6 +168,14 @@ describe('transporte', () => {
     expect(controller.state().playing).toBe(false)
   })
 
+  it('el espacio sobre el slider de velocidad no hace play/pausa', () => {
+    const { controller } = setup()
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Velocidad' }), {
+      key: ' ',
+    })
+    expect(controller.state().playing).toBe(false)
+  })
+
   it('muestra la posición y la duración', () => {
     setup()
     expect(screen.getByText('0:00 / 0:30')).toBeInTheDocument()
