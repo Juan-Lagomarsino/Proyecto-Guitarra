@@ -1,18 +1,6 @@
-/**
- * Copia estructural de la interfaz de `ui/src/playback/songScheduler.ts` (F3-T07).
- * Al integrar, reemplazar por `import type { SongEvent, EventSink } from '../playback/songScheduler'`.
- */
-export interface SongEvent {
-  /** Tiempo de canción en segundos. */
-  t_s: number
-}
+import type { SongEvent } from '../playback/songScheduler'
 
-export type EventSink<E extends SongEvent> = (
-  event: E,
-  /** Segundos del reloj del AudioContext. */
-  when: number,
-  speed: number,
-) => void
+export type { SongEvent, EventSink } from '../playback/songScheduler'
 
 export type BackingInstrument = 'kick' | 'snare' | 'hat' | 'bass' | 'chord'
 
