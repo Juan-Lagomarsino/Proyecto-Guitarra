@@ -1,6 +1,6 @@
 # Fase 2 — Explorar: análisis de canciones
 
-Estado: **cerrada, pendiente de demo** (plan aprobado por Juan Pedro el 2026-10-23)
+Estado: **cerrada, demo aprobada por Juan Pedro el 2026-12-03** (plan aprobado por Juan Pedro el 2026-10-23)
 Referencia: `docs/PLAN.md` § Explorar, § Pipeline de análisis de canciones, § Modelo de datos (`Song*`, `AudioAsset`, `AnalysisJob`, `Correction`), § Contratos de API, § UI y diseño (diagramas de acordes, vista de canción).
 
 ## Criterios de aceptación de la fase (del plan)
