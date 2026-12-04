@@ -3,12 +3,28 @@
   "nombre": "Limpio con chorus",
   "estilo": "clean",
   "bloques": [
-    { "tipo": "gate", "plugin": "zam-gate", "parametros": {} },
+    {
+      "tipo": "gate",
+      "plugin": "zam-gate",
+      "parametros": { "threshold_db": -55.0, "attack_ms": 2.0, "release_ms": 120.0, "max_gate_close_db": -40.0 }
+    },
     { "tipo": "amp", "plugin": "nam", "parametros": {} },
     { "tipo": "ir", "plugin": "nam", "parametros": {} },
-    { "tipo": "modulacion", "plugin": "tal-chorus-lx", "parametros": {} },
-    { "tipo": "reverb", "plugin": "dragonfly-room", "parametros": {} },
-    { "tipo": "limitador", "plugin": "zam-maximx2", "parametros": {} }
+    {
+      "tipo": "modulacion",
+      "plugin": "tal-chorus-lx",
+      "parametros": { "dry_wet": 5.0, "chorus_1": 1.0, "chorus_2": 0.0, "stereo": 10.0 }
+    },
+    {
+      "tipo": "reverb",
+      "plugin": "dragonfly-room",
+      "parametros": { "dry_level": 100.0, "early_level": 10.0, "late_level": 15.0, "size_m": 14.0, "decay_s": 0.6, "predelay_ms": 8.0 }
+    },
+    {
+      "tipo": "limitador",
+      "plugin": "zam-maximx2",
+      "parametros": { "threshold_db": -1.0, "release_ms": 25.0 }
+    }
   ],
   "modelo_nam": "prueba.nam",
   "ir_caja": "prueba.wav",
