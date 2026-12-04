@@ -44,9 +44,15 @@ interface Pedido {
   desde: number;
   segundos: number;
   loop?: [number, number];
+  /** Audio real (decodeAudioData) en lugar de la pista de clics; con `loop` devuelve el tramo del lazo. */
+  url?: string;
 }
 
-(window as unknown as { medirFuente: unknown }).medirFuente = async ({ velocidad, desde, segundos, loop }: Pedido) => {
+async function audioReal(ctx: AudioContext, url: string): Promise<AudioBuffer> {
+  return ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());
+}
+
+(window as unknown as { medirFuente: unknown }).medirFuente = async ({ velocidad, desde, segundos, loop, url }: Pedido) => {
   const ctx = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
   await ctx.resume();
   await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([TAP], { type: "text/javascript" })));
@@ -76,7 +82,7 @@ interface Pedido {
     dispose: () => real.dispose(),
   };
   const transport = createSongTransport(clock, chart, { duration: DURACION });
-  const source = createAudioSource({ transport, clock, stretcher, load: async () => pistaDeClics(ctx) });
+  const source = createAudioSource({ transport, clock, stretcher, load: async () => (url ? audioReal(ctx, url) : pistaDeClics(ctx)) });
   await source.load();
   transport.setSpeed(velocidad);
   transport.seek(desde);
@@ -88,6 +94,20 @@ interface Pedido {
   const t = setInterval(() => sondeos.push([ctx.currentTime, transport.position(), stretcher.position_s()]), 10);
   await dormir(segundos * 1000);
   clearInterval(t);
+  let original: string | null = null;
+  let originalDesde = 0;
+  if (url && loop) {
+    const buffer = await audioReal(ctx, url);
+    originalDesde = Math.max(0, loop[0] - 1);
+    const a = Math.round(originalDesde * ctx.sampleRate);
+    const b = Math.min(buffer.length, Math.round((loop[1] + 1) * ctx.sampleRate));
+    const mono = new Float32Array(b - a);
+    for (let c = 0; c < buffer.numberOfChannels; c++) {
+      const x = buffer.getChannelData(c);
+      for (let i = 0; i < mono.length; i++) mono[i] += x[a + i] / buffer.numberOfChannels;
+    }
+    original = aBase64(mono);
+  }
   const grabado = await new Promise<{ m: Float32Array; f0: number; sr: number }>((ok) => {
     tap.port.onmessage = ({ data }) => ok(data);
     tap.port.postMessage("leer");
@@ -97,6 +117,8 @@ interface Pedido {
     frame0: grabado.f0,
     sampleRate: grabado.sr,
     sondeos,
+    original,
+    originalDesde,
     programaciones: programaciones - base,
     outputLatency: ctx.outputLatency,
     baseLatency: ctx.baseLatency,
