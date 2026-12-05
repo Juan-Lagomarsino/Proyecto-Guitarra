@@ -199,6 +199,12 @@ try {
         Install-RigVenv
         Invoke-RigPiezas
     }
+    try {
+        & (Join-Path $PSScriptRoot 'crear-accesos.ps1')
+        if ($LASTEXITCODE -ne 0) { Write-Warning 'No se pudieron crear los accesos directos (no es bloqueante).' }
+    } catch {
+        Write-Warning "No se pudieron crear los accesos directos (no es bloqueante): $($_.Exception.Message)"
+    }
     Write-Host 'Listo.'
     exit 0
 } catch {

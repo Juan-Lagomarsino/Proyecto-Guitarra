@@ -74,6 +74,18 @@ Qué ver:
 
 Tus datos viven en el volumen `pgdata` de Docker; reiniciar el compose no los pierde.
 
+## Abrir la app con un clic
+
+```powershell
+.\scripts\crear-accesos.ps1            # crea "Guitarra" y "Cerrar Guitarra" en el escritorio y el menú Inicio (idempotente; install.ps1 lo llama al final)
+.\scripts\crear-accesos.ps1 -Remove    # los borra
+```
+
+- **Guitarra** (`scripts\abrir-guitarra.ps1`): abre Docker Desktop si el motor no responde, hace `docker compose up -d`, espera el health de la API, arranca el worker si no hay uno corriendo y abre la app en una ventana propia (Edge `--app`, perfil en `%USERPROFILE%\GuitarApp\navegador`). Muestra una ventanita de progreso y los errores en un cuadro de mensaje; todo queda en `%USERPROFILE%\GuitarApp\logs\lanzador.log`. Si ya está todo arriba, solo abre la ventana. Sin `worker\.venv` sigue sin worker y lo avisa en el log.
+- **Cerrar Guitarra** (`scripts\cerrar-guitarra.ps1`): corta el worker que lanzó el lanzador y hace `docker compose stop` (no `down`: no borra nada). No cierra Docker Desktop.
+- Configurable por variables de entorno o `.env`: `GUITAR_APP_URL`, `GUITAR_DOCKER_DESKTOP`, `GUITAR_EDGE_EXE`, `GUITAR_BROWSER_PROFILE`, `GUITAR_LANZADOR_DOCKER_TIMEOUT_S` (300), `GUITAR_LANZADOR_HEALTH_TIMEOUT_S` (180). Decisión en ADR 0019.
+- Tests: `powershell -ExecutionPolicy Bypass -Command "Invoke-Pester .\scripts\tests"`. El ícono se regenera con `python scripts\generar-icono.py`.
+
 ## Pruebas E2E
 
 ```powershell
